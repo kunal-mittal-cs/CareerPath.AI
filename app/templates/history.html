@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block title %}History | careerpath.ai{% endblock %}
+
+{% block content %}
+<style>
+    .history-page {
+        width: 100%;
+        max-width: 1120px;
+        margin: 28px auto;
+        padding: 20px;
+        color: #202438;
+    }
+
+    .history-heading {
+        margin-bottom: 24px;
+    }
+
+    .history-eyebrow {
+        margin: 0 0 8px;
+        color: #315c43;
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+    }
+
+    .history-heading h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.2;
+    }
+
+    .history-muted {
+        color: #687087;
+        line-height: 1.6;
+    }
+
+    .history-overview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 22px 0;
+    }
+
+    .history-overview-item {
+        flex: 1 1 150px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #e6e8f0;
+        border-radius: 14px;
+    }
+
+    .history-overview-item span {
+        display: block;
+        color: #687087;
+        font-size: .88rem;
+    }
+
+    .history-overview-item strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 1.6rem;
+    }
+
+    .history-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    .history-card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #e4e7f0;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(30, 40, 70, .045);
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+    .history-card:hover {
+        box-shadow: 0 10px 26px rgba(30, 40, 70, .08);
+        transform: translateY(-2px);
+    }
+
+    .history-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .history-card-title {
+        min-width: 0;
+    }
+
+    .history-card-title h2 {
+        margin: 0 0 7px;
+        font-size: 1.12rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .history-card-title p {
+        margin: 0;
+        font-size: .86rem;
+    }
+
+    .history-status {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: #edf4ed;
+        color: #315c43;
+        font-size: .75rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .history-status.status-complete {
+        background: #e8f7ee;
+        color: #155c34;
+    }
+
+    .history-status.status-pending {
+        background: #fff4dd;
+        color: #80540a;
+    }
+
+    .history-progress {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        margin-bottom: 20px;
+    }
+
+    .history-progress-item {
+        min-width: 0;
+        padding: 12px 10px;
+        background: #f8f9fc;
+        border: 1px solid #edf0f5;
+        border-radius: 11px;
+    }
+
+    .history-progress-item span {
+        display: block;
+        margin-bottom: 7px;
+        color: #687087;
+        font-size: .76rem;
+        line-height: 1.4;
+    }
+
+    .history-progress-item strong {
+        display: block;
+        font-size: .85rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .history-card-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: auto;
+    }
+
+    .history-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #dfe2ec;
+        border-radius: 9px;
+        background: #fff;
+        color: #34384d;
+        font-size: .84rem;
+        font-weight: 750;
+        line-height: 1.4;
+        text-align: center;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+    .history-action:hover {
+        background: #edf4ed;
+        border-color: #c8c0f0;
+        color: #315c43;
+    }
+
+    .history-action.primary {
+        background: #315c43;
+        border-color: #315c43;
+        color: #fff;
+    }
+
+    .history-action.primary:hover {
+        background: #315c43;
+        border-color: #315c43;
+        color: #fff;
+    }
+
+    .history-action.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .history-continue {
+        margin: 14px 0 0;
+        padding-top: 13px;
+        border-top: 1px solid #edf0f5;
+    }
+
+    .history-continue a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #315c43;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .history-continue a:hover {
+        text-decoration: underline;
+    }
+
+    .history-empty {
+        padding: 38px 22px;
+        background: #fff;
+        border: 1px dashed #d8dce8;
+        border-radius: 17px;
+        text-align: center;
+    }
+
+    .history-empty-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 16px;
+        border-radius: 16px;
+        background: #edf4ed;
+        color: #315c43;
+        font-size: 1.6rem;
+    }
+
+    .history-empty h2 {
+        margin: 0 0 9px;
+        font-size: 1.3rem;
+    }
+
+    .history-empty p {
+        max-width: 470px;
+        margin: 0 auto;
+    }
+
+    .history-bottom-nav {
+        display: flex;
+        justify-content: flex-start;
+        margin: 26px 0 10px;
+    }
+
+    .history-home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 12px 18px;
+        border: 1px solid #dfe2ec;
+        border-radius: 10px;
+        background: #fff;
+        color: #34384d;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background .2s ease;
+    }
+
+    .history-home-button:hover {
+        background: #edf4ed;
+        color: #315c43;
+    }
+
+    @media (max-width: 850px) {
+        .history-list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .history-card {
+            padding: 19px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .history-page {
+            margin: 12px auto;
+            padding: 10px;
+        }
+
+        .history-card-header {
+            flex-direction: column;
+        }
+
+        .history-progress {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .history-progress-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .history-progress-item span {
+            margin-bottom: 0;
+        }
+
+        .history-card-actions {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .history-action.full-width {
+            grid-column: auto;
+        }
+
+        .history-bottom-nav,
+        .history-home-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<main class="history-page">
+    <header class="history-heading">
+        <p class="history-eyebrow">Your career journey</p>
+        <h1>Analysis History</h1>
+        <p class="history-muted">
+            Access your saved resume analyses, assessments, interviews and final reports.
+        </p>
+    </header>
+
+    {% if attempts %}
+        {% set completed_count = namespace(value=0) %}
+        {% set pending_count = namespace(value=0) %}
+
+        {% for attempt in attempts %}
+            {% if attempt.get("report_ready") %}
+                {% set completed_count.value = completed_count.value + 1 %}
+            {% else %}
+                {% set pending_count.value = pending_count.value + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        <section class="history-overview" aria-label="History summary">
+            <div class="history-overview-item">
+                <span>Total attempts</span>
+                <strong>{{ attempts | length }}</strong>
+            </div>
+
+            <div class="history-overview-item">
+                <span>Reports ready</span>
+                <strong>{{ completed_count.value }}</strong>
+            </div>
+
+            <div class="history-overview-item">
+                <span>In progress</span>
+                <strong>{{ pending_count.value }}</strong>
+            </div>
+        </section>
+
+        <section class="history-list" aria-label="Saved attempts">
+            {% for attempt in attempts %}
+                <article class="history-card">
+                    <header class="history-card-header">
+                        <div class="history-card-title">
+                            <h2>
+                                {{ attempt.get("resume", {}).get("filename", "Resume analysis") }}
+                            </h2>
+
+                            <p class="history-muted">
+                                Created {{ attempt.get("created_display", "Date unavailable") }}
+                            </p>
+                        </div>
+
+                        {% if attempt.get("report_ready") %}
+                            <span class="history-status status-complete">
+                                Report ready
+                            </span>
+                        {% elif attempt.get("next_step_url") %}
+                            <span class="history-status status-pending">
+                                In progress
+                            </span>
+                        {% else %}
+                            <span class="history-status">
+                                Report pending
+                            </span>
+                        {% endif %}
+                    </header>
+
+                    <div class="history-progress">
+                        <div class="history-progress-item">
+                            <span>Online assessment</span>
+                            <strong>
+                                {{ attempt.get("assessment_status", "not_started")
+                                    | replace("_", " ") | title }}
+                            </strong>
+                        </div>
+
+                        <div class="history-progress-item">
+                            <span>Audio interview</span>
+                            <strong>
+                                {{ attempt.get("interview_status", "not_started")
+                                    | replace("_", " ") | title }}
+                            </strong>
+                        </div>
+
+                        <div class="history-progress-item">
+                            <span>Final report</span>
+                            <strong>
+                                {{ "Ready" if attempt.get("report_ready") else "Pending" }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="history-card-actions">
+                        <a class="history-action"
+                           href="/attempt/{{ attempt.get('id') }}/resume">
+                            View resume
+                        </a>
+
+                        <a class="history-action"
+                           href="/attempt/{{ attempt.get('id') }}/analysis">
+                            Resume analysis
+                        </a>
+
+                        <a class="history-action primary full-width"
+                           href="/report/{{ attempt.get('id') }}">
+                            View final report
+                        </a>
+                    </div>
+
+                    {% if attempt.get("next_step_url") %}
+                        <p class="history-continue">
+                            <a href="{{ attempt.get('next_step_url') }}">
+                                {{ attempt.get("next_step_label") }} &rarr;
+                            </a>
+                        </p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </section>
+
+    {% else %}
+        <section class="history-empty">
+            <div class="history-empty-icon" aria-hidden="true">⌕</div>
+            <h2>No saved attempts yet</h2>
+            <p class="history-muted">
+                Your career journey will appear here once you start an analysis.
+                Your saved attempts will be available here for future review.
+            </p>
+        </section>
+    {% endif %}
+
+    <!-- The only navigation button on this page -->
+    <nav class="history-bottom-nav" aria-label="Page navigation">
+        <a class="history-home-button" href="/">&larr; Back to Home</a>
+    </nav>
+</main>
+{% endblock %}

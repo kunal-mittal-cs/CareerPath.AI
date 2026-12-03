@@ -1,0 +1,340 @@
+
+{% extends "base.html" %}
+
+{% block title %}Interview Status | careerpath.ai{% endblock %}
+
+{% block content %}
+<style>
+    .completion-page {
+        width: min(100% - 32px, 820px);
+        margin: 36px auto;
+        color: var(--text-color, inherit);
+    }
+
+    .completion-card {
+        padding: clamp(20px, 4vw, 38px);
+        border: 1px solid var(--border-color, #dbe2ea);
+        border-radius: 22px;
+        background: var(--card-bg, var(--surface-color, #fff));
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.07);
+    }
+
+    .completion-icon {
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 62px;
+        margin-bottom: 20px;
+        border-radius: 18px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    .completion-icon.pending {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .completion-icon.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .completion-eyebrow {
+        margin: 0 0 8px;
+        color: var(--muted-color, #64748b);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+    }
+
+    .completion-card h1 {
+        margin: 0 0 14px;
+        font-size: clamp(26px, 5vw, 36px);
+        line-height: 1.2;
+    }
+
+    .completion-description {
+        margin: 0 0 22px;
+        color: var(--muted-color, #64748b);
+        line-height: 1.75;
+    }
+
+    .completion-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 24px 0;
+    }
+
+    .completion-stat {
+        padding: 18px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        background: var(--surface-color, #f8fafc);
+        overflow-wrap: anywhere;
+    }
+
+    .completion-stat span {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted-color, #64748b);
+        font-size: 13px;
+    }
+
+    .completion-stat strong {
+        display: block;
+        font-size: 21px;
+        line-height: 1.4;
+    }
+
+    .completion-note {
+        margin: 20px 0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--surface-color, #f8fafc);
+        color: var(--muted-color, #64748b);
+        font-size: 14px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .completion-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+    }
+
+    .completion-button {
+        display: inline-flex;
+        min-height: 46px;
+        flex: 1 1 180px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 18px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 750;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+        box-sizing: border-box;
+    }
+
+    .completion-button:hover {
+        transform: translateY(-1px);
+        opacity: 0.92;
+    }
+
+    .completion-button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+    }
+
+    .completion-button.primary {
+        background: var(--primary-color, #2563eb);
+        color: white;
+    }
+
+    .completion-button.secondary {
+        border-color: var(--border-color, #cbd5e1);
+        background: transparent;
+        color: inherit;
+    }
+
+    .completion-button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .completion-actions form {
+        display: flex;
+        flex: 1 1 180px;
+        margin: 0;
+    }
+
+    .completion-actions form button {
+        width: 100%;
+    }
+
+    @media (max-width: 540px) {
+        .completion-page {
+            width: min(100% - 20px, 820px);
+            margin: 18px auto;
+        }
+
+        .completion-card {
+            border-radius: 16px;
+        }
+
+        .completion-details {
+            grid-template-columns: 1fr;
+        }
+
+        .completion-actions {
+            flex-direction: column;
+        }
+
+        .completion-button,
+        .completion-actions form {
+            width: 100%;
+            flex-basis: auto;
+        }
+    }
+</style>
+
+<div class="completion-page">
+    <section class="completion-card">
+
+        {% if interview_status == "completed" %}
+
+            <div class="completion-icon" aria-hidden="true">✓</div>
+            <p class="completion-eyebrow">AUDIO INTERVIEW</p>
+            <h1>Interview Evaluation Complete</h1>
+
+            <p class="completion-description">
+                Your interview evaluation has finished. You can now review
+                your interview feedback and assessment results in the
+                detailed final report.
+            </p>
+
+            <div class="completion-details">
+                <div class="completion-stat">
+                    <span>Interview score</span>
+                    <strong>
+                        {% if interview_score is not none %}
+                            {{ interview_score }}/100
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </strong>
+                </div>
+
+                {% if answered_count is defined %}
+                    <div class="completion-stat">
+                        <span>Responses evaluated</span>
+                        <strong>{{ answered_count }}</strong>
+                    </div>
+                {% endif %}
+
+                {% if skipped_count is defined %}
+                    <div class="completion-stat">
+                        <span>Questions skipped</span>
+                        <strong>{{ skipped_count }}</strong>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if interview_score is none %}
+                <div class="completion-note">
+                    No interview answers were available for scoring.
+                    Your report can still show each question, its model
+                    answer, and your assessment results. No interview
+                    answer-quality score has been invented.
+                </div>
+            {% else %}
+                <div class="completion-note">
+                    Your detailed report includes feedback for recorded
+                    responses and model answers for questions with no
+                    response. Skipped questions are not scored as spoken
+                    answers.
+                </div>
+            {% endif %}
+
+            <div class="completion-note">
+                The overall career-readiness score is calculated only
+                when both the online assessment and interview scores are
+                available. Resume analysis is presented separately.
+            </div>
+
+            <nav class="completion-actions" aria-label="Next steps">
+                <a
+                    class="completion-button primary"
+                    href="/report/{{ attempt_id }}"
+                >
+                    View Detailed Final Report →
+                </a>
+
+                <a class="completion-button secondary" href="/">
+                    Back to Home
+                </a>
+            </nav>
+
+        {% elif interview_status == "evaluating" %}
+
+            <div class="completion-icon pending" aria-hidden="true">…</div>
+            <p class="completion-eyebrow">AUDIO INTERVIEW</p>
+            <h1>Evaluating Your Responses</h1>
+
+            <p class="completion-description">
+                Your saved interview responses are being processed.
+                Please wait until evaluation finishes before opening
+                the final report.
+            </p>
+
+            <div class="completion-note">
+                Recorded answers are evaluated where available.
+                Questions without responses should be marked as skipped
+                and should not receive answer-quality scores.
+            </div>
+
+            <nav class="completion-actions" aria-label="Navigation">
+                <a class="completion-button secondary" href="/">
+                    Back to Home
+                </a>
+            </nav>
+
+        {% else %}
+
+            <div class="completion-icon error" aria-hidden="true">!</div>
+            <p class="completion-eyebrow">AUDIO INTERVIEW</p>
+            <h1>Evaluation Could Not Finish</h1>
+
+            <p class="completion-description">
+                Your saved recordings should be retained, but transcription
+                or evaluation did not complete successfully.
+            </p>
+
+            {% if evaluation_error %}
+                <div class="completion-note">
+                    <strong>Details:</strong>
+                    {{ evaluation_error }}
+                </div>
+            {% endif %}
+
+            <div class="completion-note">
+                Check the server logs and provider configuration before
+                retrying. Previously saved recordings and skip records
+                should be preserved.
+            </div>
+
+            <div class="completion-actions">
+                <form
+                    method="post"
+                    action="/interview/{{ attempt_id }}/finish"
+                    onsubmit="return confirm('Retry interview evaluation?');"
+                >
+                    <button class="completion-button primary" type="submit">
+                        Retry Evaluation
+                    </button>
+                </form>
+
+                <a class="completion-button secondary" href="/">
+                    Back to Home
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+</div>
+{% endblock %}
+

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-card">
+    <div class="eyebrow">WELCOME BACK</div>
+    <h1>Sign in to careerpath.ai</h1>
+    <p class="muted">Continue building your career with confidence.</p>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if request.query_params.get("google") %}<div class="error-message">{% if request.query_params.get("google") == "not_configured" %}Google sign-in is not configured yet. Add the Google OAuth credentials in your environment settings.{% else %}Google sign-in could not be completed. Please try again or use your email and password.{% endif %}</div>{% endif %}
+    <a class="google-login-button" href="/auth/google">Continue with Google</a>
+    <div class="auth-divider"><span>or sign in with email</span></div>
+    <form method="post" action="/login">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email"
+               autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" required>
+
+        <button class="primary-button" type="submit">Sign in</button>
+    </form>
+
+    <p class="switch-link">
+        New to careerpath.ai? <a href="/register">Create an account</a>
+    </p>
+</section>
+<style>.google-login-button{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--border);border-radius:10px;background:#fff;color:#24352b;font-weight:700;text-decoration:none;margin:18px 0 12px}.google-login-button:hover{background:#f5faf5;color:#1e4c38}.auth-divider{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 16px}</style>
+{% endblock %}

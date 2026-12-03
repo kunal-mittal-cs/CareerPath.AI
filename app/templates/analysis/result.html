@@ -1,0 +1,649 @@
+
+{% extends "base.html" %}
+
+{% block title %}Resume Analysis Results | careerpath.ai{% endblock %}
+
+{% block content %}
+<style>
+    .result-page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        color: var(--text, #211d35);
+    }
+
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+    .page-header p { margin: 0; color: var(--muted, #6b7280); line-height: 1.6; }
+
+    .result-card {
+        min-width: 0;
+        margin-bottom: 20px;
+        padding: 24px;
+        background: var(--card, #fff);
+        border: 1px solid var(--border, #e8e5f0);
+        border-radius: 18px;
+        box-shadow: 0 6px 24px rgba(35, 25, 75, .05);
+    }
+
+    .card-heading { margin: 0 0 14px; font-size: 1.15rem; }
+    .muted { color: var(--muted, #6b7280); }
+    .section-intro { margin: 0 0 16px; color: var(--muted, #6b7280); font-size: .92rem; line-height: 1.6; }
+
+    .score-layout {
+        display: grid;
+        grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+        align-items: center;
+        gap: 30px;
+    }
+
+    .score-summary { text-align: center; }
+
+    .score-ring {
+        --score: 0%;
+        width: 160px;
+        height: 160px;
+        max-width: 100%;
+        margin: 8px auto 14px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(
+            #315c43 0%,
+            #315c43 var(--score),
+            #e6eee8 var(--score),
+            #e6eee8 100%
+        );
+    }
+
+    .score-ring-inner {
+        width: 128px;
+        height: 128px;
+        border-radius: 50%;
+        background: var(--card, #fff);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .score-ring-inner strong {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+        z-index: 3;
+        margin: 0;
+        padding: 0;
+        color: #173e35 !important;
+        font-size: 2rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2;
+    }
+    
+    .score-ring-inner span {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+        z-index: 3;
+        margin-top: 5px;
+        color: #60766b !important;
+        font-size: .8rem !important;
+        font-weight: 600;
+    }
+
+
+    .status-label {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: #edf4ed;
+        color: #244b3d;
+        font-size: .82rem;
+        font-weight: 700;
+    }
+
+    .analysis-note {
+        margin-top: 14px;
+        padding: 13px 15px;
+        border-radius: 10px;
+        background: #edf4ed;
+        color: #315c43;
+        font-size: .92rem;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .metric {
+        min-width: 0;
+        padding: 16px;
+        background: var(--surface, #f8f7fc);
+        border: 1px solid var(--border, #e8e5f0);
+        border-radius: 12px;
+    }
+
+    .metric strong { display: block; font-size: 1.55rem; overflow-wrap: anywhere; }
+    .metric span { display: block; margin-top: 5px; color: var(--muted, #6b7280); font-size: .85rem; line-height: 1.45; }
+
+    .two-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .content-list { margin: 0; padding-left: 21px; }
+    .content-list li { margin-bottom: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+    .content-list li:last-child { margin-bottom: 0; }
+
+    .empty-state { color: var(--muted, #6b7280); font-size: .93rem; line-height: 1.6; }
+
+    .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .skill-tag {
+        display: inline-flex;
+        max-width: 100%;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: #edf4ed;
+        color: #244b3d;
+        font-size: .84rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .skill-tag.gap { background: #fff0e7; color: #9a4d18; }
+    .skill-tag.neutral { background: #f0eff5; color: #514d62; }
+
+    .progress-track {
+        height: 9px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e6eee8;
+    }
+
+    .progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: #315c43;
+        transition: width .3s ease;
+    }
+
+    .progress-fill.warning { background: #d97736; }
+    .progress-fill.success { background: #15966a; }
+
+    .ats-list { display: grid; gap: 10px; }
+
+    .ats-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 13px;
+        border-radius: 10px;
+        background: var(--surface, #f8f7fc);
+    }
+
+    .ats-icon { flex: 0 0 auto; font-weight: 800; }
+    .ats-item.pass .ats-icon { color: #16845b; }
+    .ats-item.warning .ats-icon { color: #b76a18; }
+    .ats-item > div { min-width: 0; }
+    .ats-item strong { display: block; margin-bottom: 4px; }
+    .ats-item p { margin: 0; color: var(--muted, #6b7280); font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+
+    details.requirements-details {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border, #e8e5f0);
+    }
+
+    details.requirements-details summary {
+        cursor: pointer;
+        font-weight: 650;
+        line-height: 1.5;
+    }
+
+    details.requirements-details summary:hover { color: #315c43; }
+    .requirements-content { padding-top: 15px; }
+
+    .next-step {
+        background: linear-gradient(135deg, #f4f0ff, #faf8ff);
+        border-color: #e6defd;
+    }
+
+    .next-step p { color: #514d62; line-height: 1.65; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+    .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 16px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: .92rem;
+        font-weight: 650;
+        transition: background .15s ease, transform .15s ease;
+    }
+
+    .action-button:hover { transform: translateY(-1px); }
+    .action-button.primary { background: #315c43; color: #fff; }
+    .action-button.primary:hover { background: #244b3d; }
+    .action-button.secondary {
+        background: var(--card, #fff);
+        color: var(--text, #211d35);
+        border-color: var(--border, #e8e5f0);
+    }
+
+    .filename { overflow-wrap: anywhere; }
+
+    @media (max-width: 700px) {
+        .score-layout, .two-column { grid-template-columns: minmax(0, 1fr); }
+        .score-layout { gap: 20px; }
+        .result-card { padding: 18px; }
+    }
+
+    @media (max-width: 420px) {
+        .metric-grid { grid-template-columns: minmax(0, 1fr); }
+        .action-row { flex-direction: column; }
+        .action-button { width: 100%; box-sizing: border-box; }
+    }
+
+    .viz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.viz-panel{padding:18px;border:1px solid var(--border,#dce9e0);border-radius:14px;background:#fbfdfb;min-width:0}.viz-panel h3{font-size:.98rem;margin:0 0 16px;color:#244b3d}.donut-wrap{display:grid;place-items:center;padding:8px}.skill-donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34795a 0 var(--matched),#e8c17a var(--matched) 100%);position:relative}.skill-donut:before{content:'';position:absolute;inset:15px;border-radius:50%;background:#fff}.skill-donut span{position:relative;text-align:center;display:grid}.skill-donut strong{font-size:25px;color:#1e4938}.skill-donut small{font-size:10px;color:#718278}.chart-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:11px;color:#5f756a}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-legend i{width:9px;height:9px;border-radius:50%}.dimension-chart-row{margin:13px 0}.dimension-chart-row>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#3f5d4f}.dimension-track{height:9px;margin:7px 0;background:#e8eee9;border-radius:20px;overflow:hidden}.dimension-track i{display:block;height:100%;background:linear-gradient(90deg,#245d46,#8bbd8c);border-radius:20px}.dimension-chart-row small{color:#84958b;font-size:10px}
+    @media(max-width:700px){.viz-grid{grid-template-columns:1fr}}
+</style>
+
+{# Safely read the saved analysis. #}
+{% set analysis = attempt.get('analysis', {}) %}
+{% set breakdown = analysis.get('score_breakdown', {}) %}
+{% set matched_skills = analysis.get('matched_skills', []) or [] %}
+{% set skill_gaps = analysis.get('skill_gaps', []) or [] %}
+{% set required_skills = analysis.get('required_skills', []) or [] %}
+{% set strengths = analysis.get('strengths', []) or [] %}
+{% set weaknesses = analysis.get('weaknesses', []) or [] %}
+{% set recommendations = analysis.get('recommendations', []) or [] %}
+{% set ats_checks = analysis.get('ats_checks', []) or [] %}
+
+{# Support multiple score field names for compatibility with saved attempts. #}
+{% set raw_score = analysis.get('score') or analysis.get('match_score') or analysis.get('overall_score') or 0 %}
+{% set score = raw_score | int %}
+
+{% if score == 0 and (matched_skills | length + skill_gaps | length) > 0 %}
+    {% set score = ((matched_skills | length / (matched_skills | length + skill_gaps | length)) * 100) | round | int %}
+{% endif %}
+
+{% set score = [[score, 0] | max, 100] | min %}
+{% set matched_count = breakdown.get('skills_matched', matched_skills | length) | int %}
+{% set gap_count = breakdown.get('skills_to_review', skill_gaps | length) | int %}
+{% set total_skills = matched_count + gap_count %}
+
+{% if total_skills > 0 %}
+    {% set matched_percentage = ((matched_count / total_skills) * 100) | round | int %}
+    {% set gap_percentage = ((gap_count / total_skills) * 100) | round | int %}
+{% else %}
+    {% set matched_percentage = 0 %}
+    {% set gap_percentage = 0 %}
+{% endif %}
+
+{# Calculate a checklist score only when the backend has provided checks. #}
+{% set ns = namespace(ats_total=0, ats_passed=0) %}
+{% for check in ats_checks %}
+    {% if check is mapping %}
+        {% set ns.ats_total = ns.ats_total + 1 %}
+        {% if check.get('passed', check.get('ok', false)) %}
+            {% set ns.ats_passed = ns.ats_passed + 1 %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+<div class="result-page">
+    <header class="page-header">
+        <h1>Resume Analysis Results</h1>
+        <p>Review your resume's alignment with the job description, identify skill gaps, and discover ways to improve your application.</p>
+    </header>
+
+    <section class="result-card">
+        <div class="score-layout">
+            <div class="score-summary">
+                <div class="score-ring" data-score="{{ score }}">
+                    <div class="score-ring-inner">
+                        <strong>{{ score }}%</strong>
+                        <span>Resume match</span>
+                    </div>
+                </div>
+
+                <span class="status-label">
+                    {% if score >= 80 %}
+                        Strong alignment
+                    {% elif score >= 60 %}
+                        Good starting point
+                    {% elif score >= 40 %}
+                        Needs improvement
+                    {% else %}
+                        Needs more alignment
+                    {% endif %}
+                </span>
+
+                <p class="muted" style="font-size:.84rem; margin-top:12px;">
+                    {% if not analysis.get('score') and not analysis.get('match_score') and not analysis.get('overall_score') %}
+                        Estimated from matched skills and skill gaps
+                    {% else %}
+                        Based on your resume analysis
+                    {% endif %}
+                </p>
+            </div>
+
+            <div>
+                <h2 class="card-heading">Your analysis overview</h2>
+                <p class="muted" style="line-height:1.7;">
+                    {% if score >= 80 %}
+                        Your resume shows strong alignment with this role. Refine the evidence supporting your skills and achievements.
+                    {% elif score >= 60 %}
+                        Your resume has a useful foundation. Focus on demonstrating relevant skills and addressing the most important gaps.
+                    {% elif score >= 40 %}
+                        Some relevant skills are present, but your resume may need clearer evidence of the job's key requirements.
+                    {% else %}
+                        Your resume may need more role-specific skills, evidence, and targeted achievements to align with this position.
+                    {% endif %}
+                </p>
+
+                {% if analysis.get('analysis_note') %}
+                    <div class="analysis-note">{{ analysis.get('analysis_note') }}</div>
+                {% endif %}
+
+                <div class="metric-grid" style="margin-top:18px;">
+                    <div class="metric">
+                        <strong>{{ matched_skills | length }}</strong>
+                        <span>Relevant skills identified</span>
+                    </div>
+                    <div class="metric">
+                        <strong>{{ skill_gaps | length }}</strong>
+                        <span>Skills to review</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Skill alignment snapshot</h2>
+        <p class="section-intro">A transparent view of the skills identified in your resume against the target role. This is a skills comparison, not a hiring probability.</p>
+        <div class="alignment-bars">
+            <div class="alignment-row">
+                <div class="alignment-label"><span>Matched skills</span><strong>{{ matched_count }}</strong></div>
+                <div class="alignment-track"><span class="alignment-matched" style="width:{{ matched_percentage }}%"></span></div>
+            </div>
+            <div class="alignment-row">
+                <div class="alignment-label"><span>Skills to review</span><strong>{{ gap_count }}</strong></div>
+                <div class="alignment-track"><span class="alignment-gaps" style="width:{{ gap_percentage }}%"></span></div>
+            </div>
+        </div>
+        <div class="alignment-legend"><span><i class="legend-match"></i>Evidence found in resume</span><span><i class="legend-gap"></i>Not clearly evidenced</span></div>
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Analysis visualisations</h2>
+        <p class="section-intro">These charts are calculated from this saved analysis. They describe resume evidence and are not hiring probabilities.</p>
+        <div class="viz-grid">
+            <div class="viz-panel">
+                <h3>Skill coverage</h3>
+                <div class="donut-wrap"><div class="skill-donut" style="--matched:{{ matched_percentage }}%"><span><strong>{{ matched_percentage }}%</strong><small>matched</small></span></div></div>
+                <div class="chart-legend"><span><i class="legend-match"></i> {{ matched_count }} matched</span><span><i class="legend-gap"></i> {{ gap_count }} to review</span></div>
+            </div>
+            <div class="viz-panel">
+                <h3>Evidence dimensions</h3>
+                {% for dimension in analysis.get('score_dimensions', []) %}
+                <div class="dimension-chart-row"><div><span>{{ dimension.label }}</span><strong>{{ dimension.score|int }}/100</strong></div><div class="dimension-track"><i style="width:{{ [[dimension.score|int,0]|max,100]|min }}%"></i></div><small>Weight {{ dimension.weight|default(0) }}%</small></div>
+                {% else %}
+                <p class="empty-state">Dimension-level scoring is not available for this saved analysis.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="viz-grid" style="margin-top:16px">
+            <div class="viz-panel"><h3>Skill coverage breakdown</h3><div style="height:245px"><canvas id="analysisSkillPie" aria-label="Skill coverage pie chart"></canvas></div></div>
+            <div class="viz-panel"><h3>Evidence profile</h3><div style="height:245px"><canvas id="analysisRadar" aria-label="Evidence dimensions radar chart"></canvas></div></div>
+        </div>
+        <div class="viz-panel" style="margin-top:16px"><h3>Dimension comparison</h3><div style="height:260px"><canvas id="analysisLine" aria-label="Evidence dimension line chart"></canvas></div></div>
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Agent workflow & reasoning</h2>
+        <p class="section-intro">This analysis uses the same unified LangGraph workflow as the workspace matcher. Deterministic evidence scoring owns the match score; optional Gemini reasoning only prioritises recommendations.</p>
+        {% if analysis.get('agent_summary') %}<div class="analysis-note">{{ analysis.get('agent_summary') }}</div>{% endif %}
+        <div class="ats-list" style="margin-top:14px">
+            {% for step in analysis.get('agent_trace', []) %}
+            <div class="ats-item {% if step.status == 'fallback' %}warning{% else %}pass{% endif %}"><span class="ats-icon">{% if step.status == 'fallback' %}↻{% else %}✓{% endif %}</span><div><strong>{{ step.agent }}</strong><p>{{ step.tool }} · {{ step.detail }}</p></div></div>
+            {% else %}<p class="empty-state">No execution trace is available for this saved analysis.</p>{% endfor %}
+        </div>
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">ATS and resume checklist</h2>
+        <p class="section-intro">
+            These checks evaluate basic resume completeness and readability. They are not a guarantee of how an employer's applicant tracking system will rank your application.
+        </p>
+
+        {% if ns.ats_total > 0 %}
+            <div class="metric-grid">
+                <div class="metric">
+                    <strong>{{ ns.ats_passed }}/{{ ns.ats_total }}</strong>
+                    <span>Checklist items passed</span>
+                    <div class="progress-track">
+                        <div class="progress-fill success" data-progress="{{ ((ns.ats_passed / ns.ats_total) * 100) | round | int }}"></div>
+                    </div>
+                </div>
+                <div class="metric">
+                    <strong>{{ ((ns.ats_passed / ns.ats_total) * 100) | round | int }}%</strong>
+                    <span>ATS checklist score</span>
+                    <p class="muted" style="font-size:.78rem; margin:8px 0 0;">
+                        Calculated from the available checklist items only.
+                    </p>
+                </div>
+            </div>
+        {% else %}
+            <p class="empty-state">
+                No structured ATS checks were returned by the analyzer. The checklist score will appear when the backend supplies checks with pass/fail results.
+            </p>
+        {% endif %}
+
+        {% if ats_checks %}
+            <div class="ats-list" style="margin-top:18px;">
+                {% for check in ats_checks %}
+                    {% if check is mapping %}
+                        {% set check_name = check.get('name', check.get('label', check.get('title', 'Resume check'))) %}
+                        {% set check_message = check.get('message', check.get('detail', check.get('description', ''))) %}
+                        {% set check_passed = check.get('passed', check.get('ok', false)) %}
+
+                        <div class="ats-item {{ 'pass' if check_passed else 'warning' }}">
+                            <span class="ats-icon">{{ '✓' if check_passed else '!' }}</span>
+                            <div>
+                                <strong>{{ check_name }}</strong>
+                                {% if check_message %}
+                                    <p>{{ check_message }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="ats-item">
+                            <span class="ats-icon">•</span>
+                            <div><p>{{ check }}</p></div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Skill alignment</h2>
+        <p class="section-intro">Compare the skills identified in your resume with the skills identified in the job description.</p>
+
+        <div class="metric-grid">
+            <div class="metric">
+                <strong>{{ matched_count }}</strong>
+                <span>Matched skills</span>
+                <div class="progress-track">
+                    <div class="progress-fill success" data-progress="{{ matched_percentage }}"></div>
+                </div>
+            </div>
+            <div class="metric">
+                <strong>{{ gap_count }}</strong>
+                <span>Skills to review or develop</span>
+                <div class="progress-track">
+                    <div class="progress-fill warning" data-progress="{{ gap_percentage }}"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="two-column">
+        <section class="result-card">
+            <h2 class="card-heading">Your strengths</h2>
+            {% if strengths %}
+                <ul class="content-list">
+                    {% for item in strengths %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No specific strengths were returned for this analysis.</p>
+            {% endif %}
+        </section>
+
+        <section class="result-card">
+            <h2 class="card-heading">Areas to improve</h2>
+            {% if weaknesses %}
+                <ul class="content-list">
+                    {% for item in weaknesses %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No specific improvement areas were returned for this analysis.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="result-card">
+        <h2 class="card-heading">Matched skills</h2>
+        <p class="section-intro">Skills identified in both your resume and the job requirements.</p>
+
+        {% if matched_skills %}
+            <div class="skill-tags">
+                {% for skill in matched_skills %}
+                    <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No direct skill matches were identified.</p>
+        {% endif %}
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Skills to review</h2>
+        <p class="section-intro">
+            A listed gap does not necessarily mean you lack the skill; it may simply not be evident in the resume text.
+        </p>
+
+        {% if skill_gaps %}
+            <div class="skill-tags">
+                {% for skill in skill_gaps %}
+                    <span class="skill-tag gap">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No skill gaps were identified by this analysis.</p>
+        {% endif %}
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Recommendations</h2>
+
+        {% if recommendations %}
+            <ul class="content-list">
+                {% for item in recommendations %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-state">
+                Add relevant skills, measurable project outcomes, and role-specific achievements to strengthen your resume.
+            </p>
+        {% endif %}
+
+        <details class="requirements-details">
+            <summary>View all identified job requirements ({{ required_skills | length }})</summary>
+            <div class="requirements-content">
+                {% if required_skills %}
+                    <div class="skill-tags">
+                        {% for skill in required_skills %}
+                            <span class="skill-tag neutral">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">No specific job requirements were extracted.</p>
+                {% endif %}
+            </div>
+        </details>
+    </section>
+
+    <section class="result-card">
+        <h2 class="card-heading">Your next step</h2>
+        <p class="muted" style="line-height:1.7;">
+            Use these results to improve your resume, then practise role-specific assessment and interview questions. Explain your decisions, use concrete examples from projects, and describe measurable outcomes.
+        </p>
+
+        {% if attempt.get('resume', {}).get('filename') %}
+            <p class="muted filename" style="font-size:.88rem;">
+                Resume analysed: <strong>{{ attempt.get('resume', {}).get('filename') }}</strong>
+            </p>
+        {% endif %}
+
+        <div class="action-row">
+            <a class="action-button secondary" href="/analysis/{{ attempt_id }}/download">Download PDF report ↓</a>
+            <a class="action-button primary" href="/assessment/{{ attempt_id }}">Continue to assessment</a>
+            <a class="action-button secondary" href="/analysis">Analyse another resume</a>
+            <a class="action-button secondary" href="/history">View history</a>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(()=>{if(!window.Chart)return;const dims={{ (analysis.get('score_dimensions',[]) or [])|tojson }};const matched={{ matched_count }};const gaps={{ gap_count }};const labels=dims.map(x=>x.label);const scores=dims.map(x=>Number(x.score)||0);const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}}}};const pie=document.getElementById('analysisSkillPie');if(pie)new Chart(pie,{type:'pie',data:{labels:['Matched skills','Skills to review'],datasets:[{data:[matched,gaps],backgroundColor:['#34795a','#e4b766'],borderWidth:0}]},options:base});const radar=document.getElementById('analysisRadar');if(radar&&labels.length)new Chart(radar,{type:'radar',data:{labels,datasets:[{label:'Score / 100',data:scores,backgroundColor:'rgba(52,121,90,.16)',borderColor:'#34795a',pointBackgroundColor:'#34795a',borderWidth:2}]},options:{...base,scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent'}}}}});const line=document.getElementById('analysisLine');if(line&&labels.length)new Chart(line,{type:'line',data:{labels,datasets:[{label:'Dimension score',data:scores,borderColor:'#34795a',backgroundColor:'rgba(52,121,90,.12)',fill:true,tension:.3,pointRadius:4}]},options:{...base,scales:{y:{min:0,max:100,ticks:{stepSize:20}}}}});})();
+</script>
+<script>
+document.querySelectorAll(".score-ring[data-score]").forEach(function (ring) {
+    const value = Number(ring.dataset.score);
+    const score = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+    ring.style.setProperty("--score", score + "%");
+});
+
+document.querySelectorAll(".progress-fill[data-progress]").forEach(function (bar) {
+    const value = Number(bar.dataset.progress);
+    const percentage = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+    bar.style.width = percentage + "%";
+});
+</script>
+{% endblock %}
+
+<style>
+.alignment-bars{display:grid;gap:18px;max-width:760px}.alignment-label{display:flex;justify-content:space-between;margin-bottom:8px;font-size:.92rem}.alignment-track{height:14px;background:#edf2ee;border-radius:99px;overflow:hidden}.alignment-track span{display:block;height:100%;border-radius:inherit}.alignment-matched{background:linear-gradient(90deg,#2d7659,#75ad86)}.alignment-gaps{background:linear-gradient(90deg,#d99b45,#efc47c)}.alignment-legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;color:var(--muted);font-size:.82rem}.alignment-legend span{display:inline-flex;align-items:center;gap:7px}.alignment-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}.legend-match{background:#438564}.legend-gap{background:#dfaa59}
+</style>

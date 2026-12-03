@@ -1,0 +1,295 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .oa-page {
+    width: min(100% - 32px, 850px);
+    margin: 28px auto;
+    color: var(--text-color, #20243a);
+  }
+
+  .oa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .oa-muted { color: var(--muted, #686d80); line-height: 1.6; }
+
+  .oa-button {
+    display: inline-block;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #315c43;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .oa-button:hover { background: #244b3d; }
+  .oa-button:disabled { opacity: .65; cursor: not-allowed; }
+
+  .oa-home {
+    background: transparent;
+    color: #315c43;
+    border: 1px solid #d9d1f5;
+  }
+
+  .oa-home:hover { background: #edf4ed; }
+
+  .oa-timer-card {
+    min-width: 130px;
+    padding: 12px 18px;
+    border: 1px solid #ded6ff;
+    border-radius: 12px;
+    background: #edf4ed;
+    color: #315c43;
+    text-align: center;
+  }
+
+  .oa-timer-label { display: block; font-size: 13px; }
+  .oa-timer { font-size: 25px; font-weight: 800; }
+
+  .oa-notice, .oa-question-card, .oa-submit-card {
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color, #e4e5ef);
+    border-radius: 14px;
+    background: var(--card-bg, #fff);
+    overflow-wrap: anywhere;
+  }
+
+  .oa-notice { background: var(--surface-bg, #f8f8fc); line-height: 1.6; }
+  .oa-notice ul { padding-left: 22px; margin-bottom: 0; }
+
+  .oa-question-number {
+    margin-bottom: 10px;
+    color: #684bc0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .oa-question-title {
+    margin-bottom: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .oa-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    margin-top: 9px;
+    border: 1px solid var(--border-color, #e2e4ed);
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  .oa-option:hover, .oa-option:has(input:checked) {
+    background: #edf4ed;
+    border-color: #8065d5;
+  }
+
+  .oa-option input { margin-top: 4px; accent-color: #315c43; }
+  .oa-option span { flex: 1; min-width: 0; }
+
+  .oa-role {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #edf4ed;
+    color: #315c43;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .oa-warning, .oa-error {
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    line-height: 1.5;
+  }
+
+  .oa-warning { background: #fff8e8; color: #735313; border: 1px solid #f0dfb3; }
+  .oa-error { background: #fff0f1; color: #a32332; border: 1px solid #f1c4c8; }
+
+  .oa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .oa-actions .oa-button { flex: 1; }
+
+  @media (max-width: 600px) {
+    .oa-page { width: calc(100% - 24px); margin: 16px auto 28px; }
+    .oa-question-card, .oa-submit-card, .oa-notice { padding: 15px; }
+    .oa-timer-card { width: 100%; box-sizing: border-box; }
+    .oa-actions { flex-direction: column; }
+    .oa-actions .oa-button { width: 100%; box-sizing: border-box; }
+  }
+</style>
+
+<main class="oa-page" data-seconds-left="{{ seconds_left }}">
+  <header class="oa-header">
+    <div>
+      <a class="oa-button oa-home" href="/">← Back to Home</a>
+      <h1>Online Assessment</h1>
+      <p class="oa-muted">
+        {{ questions|length }} multiple-choice questions · 10 minutes
+      </p>
+
+      {% if assessment_role %}
+        <span class="oa-role">Role: {{ assessment_role }}</span>
+      {% endif %}
+    </div>
+
+    <div class="oa-timer-card">
+      <span class="oa-timer-label">Time remaining</span>
+      <span class="oa-timer" id="oa-timer" role="timer">--:--</span>
+    </div>
+  </header>
+
+  <div class="oa-notice">
+    <strong>Instructions</strong>
+    <ul>
+      <li>Select one answer per question.</li>
+      <li>You can change your selections before submitting.</li>
+      <li>Unanswered questions receive zero points.</li>
+      <li>The assessment submits automatically when time expires.</li>
+    </ul>
+  </div>
+
+  {% if generation_method != "gemini" %}
+    <div class="oa-warning" role="status">
+      <strong>Fallback questions:</strong>
+      AI question generation was unavailable. These questions may not cover
+      every requirement in your job description.
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <div class="oa-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form id="oa-form" method="post" action="/assessment/{{ attempt_id }}/submit">
+    {% for question in questions %}
+      {% set question_index = loop.index0 %}
+
+      <section class="oa-question-card">
+        <div class="oa-question-number">
+          QUESTION {{ loop.index }} OF {{ questions|length }}
+        </div>
+
+        <div class="oa-question-title">{{ question.question }}</div>
+
+        {% for option in question.options %}
+          {% set option_index = loop.index0 %}
+          <label class="oa-option">
+            <input
+              type="radio"
+              name="answer_{{ question_index }}"
+              value="{{ option_index }}"
+              {% if saved_answers.get(question_index|string) == option_index %}
+                checked
+              {% endif %}
+            >
+            <span>{{ option }}</span>
+          </label>
+        {% endfor %}
+      </section>
+    {% endfor %}
+
+    <section class="oa-submit-card">
+      <p class="oa-muted">
+        Unanswered questions will remain incorrect. Review your selections
+        before submitting; you cannot change them afterward.
+      </p>
+
+      <div class="oa-actions">
+        <button class="oa-button" type="submit" id="oa-submit-button">
+          Submit Assessment
+        </button>
+      </div>
+    </section>
+  </form>
+</main>
+
+<script>
+(() => {
+  const page = document.querySelector(".oa-page");
+  const form = document.getElementById("oa-form");
+  const timer = document.getElementById("oa-timer");
+  const button = document.getElementById("oa-submit-button");
+
+  if (!page || !form || !timer || !button) return;
+
+  let remaining = Math.max(
+    0, Number.parseInt(page.dataset.secondsLeft, 10) || 0
+  );
+  let submitting = false;
+
+  function updateTimer() {
+    timer.textContent =
+      String(Math.floor(remaining / 60)).padStart(2, "0") + ":" +
+      String(remaining % 60).padStart(2, "0");
+
+    if (remaining <= 60) timer.style.color = "#b42332";
+  }
+
+  function submitAssessment() {
+    if (submitting) return;
+    submitting = true;
+    window.clearInterval(countdown);
+    button.disabled = true;
+    button.textContent = "Submitting assessment...";
+    form.requestSubmit();
+  }
+
+  form.addEventListener("submit", (event) => {
+    if (submitting && button.disabled) {
+      event.preventDefault();
+      return;
+    }
+
+    if (!submitting && !window.confirm(
+      "Submit your assessment now? Unanswered questions will receive zero points."
+    )) {
+      event.preventDefault();
+      return;
+    }
+
+    submitting = true;
+    window.clearInterval(countdown);
+    button.disabled = true;
+    button.textContent = "Submitting assessment...";
+  });
+
+  updateTimer();
+
+  if (remaining <= 0) {
+    submitAssessment();
+    return;
+  }
+
+  const countdown = window.setInterval(() => {
+    remaining = Math.max(0, remaining - 1);
+    updateTimer();
+    if (remaining <= 0) submitAssessment();
+  }, 1000);
+})();
+</script>
+{% endblock %}

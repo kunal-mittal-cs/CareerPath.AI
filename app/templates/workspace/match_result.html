@@ -1,0 +1,544 @@
+
+{% extends 'base.html' %}
+
+{% block page_name %}Match report{% endblock %}
+
+{% block content %}
+
+<header class="page-head">
+    <div>
+        <span class="eyebrow">MATCH REPORT</span>
+        <h1>{{ doc.resume_label }} <span style="color:#9ba9a0">×</span> {{ doc.jd_label }}</h1>
+        <p>{{ doc.analysis.analysis_note }}</p>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-secondary" href="/match/{{ doc._id }}/download">Download PDF report ↓</a>
+        <a class="btn btn-secondary" href="/match">New analysis</a>
+        <a class="btn btn-primary" href="/assessment/{{ doc.attempt_id }}">Start timed assessment ↗</a>
+        <a class="btn btn-secondary" href="/interview/{{ doc.attempt_id }}">Start audio interview</a>
+    </div>
+</header>
+
+<!-- OVERALL MATCH SCORE -->
+<section class="panel">
+    <div class="score-layout">
+        <div class="score-circle" style="--score:{{ doc.analysis.match_score }}%">
+            <div>
+                <strong>{{ doc.analysis.match_score }}%</strong>
+                <small>estimated fit</small>
+            </div>
+        </div>
+
+        <div>
+            <span class="eyebrow">OVERALL RECOMMENDATION</span>
+
+            <h2 class="panel-title" style="font-size:20px;margin-top:7px">
+                {{ doc.analysis.overall_recommendation or 'Review the strengths and gaps below' }}
+            </h2>
+
+            <p class="subtle" style="line-height:1.6">
+                This score is a structured estimate based on extracted skills and checks.
+                Validate the source documents and use the gap list to plan your next steps.
+            </p>
+
+            <div class="grid grid-3">
+                <div>
+                    <strong>{{ doc.analysis.matched_skills|length }}</strong>
+                    <small class="subtle" style="display:block">Matched skills</small>
+                </div>
+
+                <div>
+                    <strong>{{ doc.analysis.skill_gaps|length }}</strong>
+                    <small class="subtle" style="display:block">Skills to review</small>
+                </div>
+
+                <div>
+                    <strong>{{ doc.analysis.ats_checks|length }}</strong>
+                    <small class="subtle" style="display:block">Resume checks</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EVIDENCE ENGINE -->
+<section class="panel" style="margin-top:16px">
+
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div>
+            <span class="eyebrow">CAREERPATH EVIDENCE ENGINE</span>
+            <h2 class="panel-title">Why this score?</h2>
+            <p class="panel-sub">
+                A deterministic weighted assessment—not a score invented by an LLM.
+            </p>
+        </div>
+
+        <div class="pill">
+            {{ doc.analysis.scoring_method or 'weighted_evidence_v1' }}
+        </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:12px">
+
+        {% for d in doc.analysis.score_dimensions %}
+        <div class="list-row" style="display:block;padding:13px;border:1px solid var(--line);border-radius:12px">
+
+            <div style="display:flex;justify-content:space-between;gap:10px">
+                <strong>{{ d.label }}</strong>
+                <strong>{{ d.score }}<small class="subtle">/100</small></strong>
+            </div>
+
+            <div style="height:7px;background:var(--surface-2);border-radius:10px;overflow:hidden;margin:9px 0">
+                <div style="height:100%;width:{{ d.score }}%;background:var(--accent);border-radius:10px"></div>
+            </div>
+
+            <div class="subtle" style="font-size:10px">
+                Weight {{ d.weight }}% · Contributes {{ d.weighted_points }} points
+            </div>
+
+            <p class="subtle" style="font-size:11px;margin:7px 0 0">
+                {{ d.detail }}
+            </p>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+        <div class="pill">
+            Confidence: {{ doc.analysis.confidence.level|title }}
+            ({{ doc.analysis.confidence.score }}/100)
+        </div>
+
+        <div class="pill">Method: internal Python scoring</div>
+
+        <div class="pill">
+            AI narrative:
+            {{ 'Enabled' if doc.analysis.analysis_type == 'hybrid' else 'Not required' }}
+        </div>
+    </div>
+
+    <p class="subtle" style="font-size:10px;margin-top:9px">
+        Confidence reflects source-text sufficiency, not probability of getting hired.
+        This score is a decision-support estimate and requires human review.
+    </p>
+
+</section>
+
+<!-- VISUAL ANALYTICS -->
+<section class="panel" style="margin-top:16px">
+
+    <div class="eyebrow">VISUAL ANALYTICS</div>
+
+    <h2 class="panel-title">Role-fit intelligence</h2>
+
+    <p class="panel-sub">
+        Charts are generated from this saved analysis.
+        The semantic score is a supporting signal, not a hiring probability.
+    </p>
+
+    <div class="grid grid-2" style="margin-top:14px">
+
+        <!-- SKILL COVERAGE -->
+        <div class="panel" style="background:var(--surface-2)">
+            <h3 class="panel-title" style="font-size:15px">Skill coverage</h3>
+
+            <div style="height:250px;position:relative">
+                <canvas id="skillCoverageChart" aria-label="Matched versus missing skills"></canvas>
+            </div>
+        </div>
+
+        <!-- CAPABILITY PROFILE -->
+        <div class="panel" style="background:var(--surface-2)">
+            <h3 class="panel-title" style="font-size:15px">Capability profile</h3>
+
+            <div style="height:250px;position:relative">
+                <canvas id="dimensionRadar" aria-label="Score dimension radar chart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DIMENSION COMPARISON -->
+    <div class="panel" style="margin-top:14px;background:var(--surface-2)">
+
+        <h3 class="panel-title" style="font-size:15px">Dimension comparison</h3>
+
+        <div style="height:260px;position:relative">
+            <canvas id="dimensionBars" aria-label="Score dimensions bar chart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- AGENT EXECUTION -->
+<section class="panel" style="margin-top:16px">
+
+    <div class="eyebrow">AGENT EXECUTION</div>
+
+    <h2 class="panel-title">What the agents did</h2>
+
+    <p class="panel-sub">
+        Auditable execution trace from the LangGraph workflow.
+    </p>
+
+    {% for step in doc.analysis.agent_trace or [] %}
+
+    <div class="list-row">
+
+        <span class="pill {% if step.status == 'fallback' %}gold{% elif step.status == 'skipped' %}red{% endif %}">
+            {{ step.status|default('completed')|title }}
+        </span>
+
+        <div class="file-meta">
+            <strong>{{ step.agent }}</strong>
+            <small>{{ step.tool }} · {{ step.detail }}</small>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p class="subtle">
+        No agent trace was saved for this older analysis.
+    </p>
+
+    {% endfor %}
+
+    <div class="list-row">
+        <span class="pill">
+            {{ doc.analysis.agentic_status|default('legacy workflow') }}
+        </span>
+
+        <div class="file-meta">
+            <strong>Career reasoning</strong>
+            <small>
+                {{ doc.analysis.agent_summary|default('Deterministic recommendations are available. Configure Gemini to enable the optional reasoning agent.') }}
+            </small>
+        </div>
+    </div>
+
+</section>
+
+<!-- EVIDENCE LEDGER -->
+<section class="panel" style="margin-top:16px">
+
+    <h2 class="panel-title">Evidence ledger</h2>
+
+    <p class="panel-sub">
+        Each recognised JD skill is linked to supporting resume text or marked as not evidenced.
+    </p>
+
+    {% for e in doc.analysis.evidence %}
+
+    <div class="list-row">
+
+        <span class="pill {% if e.status != 'matched' %}red{% endif %}">
+            {{ 'Evidence found' if e.status == 'matched' else 'Not evidenced' }}
+        </span>
+
+        <div class="file-meta">
+            <strong>{{ e.skill }}</strong>
+            <small>{{ e.excerpt }}</small>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p class="subtle">No structured skill evidence was extracted.</p>
+
+    {% endfor %}
+
+</section>
+
+<!-- MATCHED SKILLS AND GAPS -->
+<div class="grid grid-2" style="margin-top:16px">
+
+    <section class="panel">
+        <h2 class="panel-title">Matched skills</h2>
+        <p class="panel-sub">Skills detected in both documents</p>
+
+        <div class="tag-list">
+            {% for s in doc.analysis.matched_skills %}
+                <span class="tag">{{ s }}</span>
+            {% else %}
+                <span class="subtle">No recognized skill overlap found.</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Skills to improve</h2>
+        <p class="panel-sub">Required skills not detected in your resume</p>
+
+        <div class="tag-list">
+            {% for s in doc.analysis.skill_gaps %}
+                <span class="tag missing">{{ s }}</span>
+            {% else %}
+                <span class="subtle">No skill gaps detected by the current rules.</span>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<!-- STRENGTHS AND RECOMMENDATIONS -->
+<div class="grid grid-2" style="margin-top:16px">
+
+    <section class="panel">
+        <h2 class="panel-title">Strengths</h2>
+
+        {% for s in doc.analysis.strengths %}
+
+        <div class="task-row">
+            <span class="pill">+</span>
+            <div class="task-text">
+                <strong>{{ s }}</strong>
+            </div>
+        </div>
+
+        {% else %}
+
+        <p class="subtle">No strengths summary available.</p>
+
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Recommended improvements</h2>
+
+        {% for s in doc.analysis.recommendations %}
+
+        <div class="task-row">
+            <span class="pill gold">→</span>
+            <div class="task-text">
+                <strong>{{ s }}</strong>
+            </div>
+        </div>
+
+        {% else %}
+
+        <p class="subtle">No recommendations available.</p>
+
+        {% endfor %}
+    </section>
+
+</div>
+
+<!-- RESUME CHECKS -->
+<section class="panel" style="margin-top:16px">
+
+    <h2 class="panel-title">Resume checks</h2>
+
+    <div class="grid grid-2">
+
+        {% for c in doc.analysis.ats_checks %}
+
+        <div class="list-row">
+
+            <span class="pill {% if not c.passed %}red{% endif %}">
+                {% if c.passed %}Pass{% else %}Review{% endif %}
+            </span>
+
+            <div class="file-meta">
+                <strong>{{ c.name }}</strong>
+                <small>{{ c.detail }}</small>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <p class="subtle" style="font-size:10px;margin-top:12px">
+        These checks inspect extracted text only and cannot verify visual formatting
+        or guarantee compatibility with every applicant tracking system.
+    </p>
+
+</section>
+
+<!-- CONTINUE PREPARATION -->
+<section class="panel" style="margin-top:16px">
+
+    <h2 class="panel-title">Continue your preparation</h2>
+
+    <p class="panel-sub">
+        This analysis is connected to the existing assessment and interview engines.
+        Your saved resume and JD are carried forward automatically.
+    </p>
+
+    <div class="hero-actions">
+        <a class="btn btn-primary" href="/assessment/{{ doc.attempt_id }}">
+            10-minute skill assessment ↗
+        </a>
+
+        <a class="btn btn-secondary" href="/interview/{{ doc.attempt_id }}">
+            Recorded interview practice ↗
+        </a>
+
+        <a class="btn btn-secondary" href="/roadmap">
+            View skill roadmap
+        </a>
+    </div>
+
+</section>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+(() => {
+
+    // Data from the saved analysis
+    const dims = {{ (doc.analysis.score_dimensions or [])|tojson }};
+    const matched = {{ (doc.analysis.matched_skills or [])|length }};
+    const gaps = {{ (doc.analysis.skill_gaps or [])|length }};
+
+    // Check Chart.js availability
+    if (!window.Chart) {
+        console.error("CareerPath.AI: Chart.js failed to load.");
+        return;
+    }
+
+    const common = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: {
+                    usePointStyle: true,
+                    boxWidth: 8
+                }
+            }
+        }
+    };
+
+    // 1. SKILL COVERAGE DOUGHNUT CHART
+    const pie = document.getElementById("skillCoverageChart");
+
+    if (pie) {
+        new Chart(pie, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Matched", "To review"],
+
+                datasets: [{
+                    data: [matched, gaps],
+                    backgroundColor: ["#34795a", "#e4b766"],
+                    borderWidth: 0,
+                    hoverOffset: 5
+                }]
+            },
+
+            options: {
+                ...common,
+                cutout: "66%"
+            }
+        });
+    }
+
+    // Prepare dimension data
+    const labels = dims.map(x => x.label);
+    const scores = dims.map(x => Number(x.score) || 0);
+
+    // 2. CAPABILITY PROFILE RADAR CHART
+    const radar = document.getElementById("dimensionRadar");
+
+    if (radar && labels.length > 0) {
+        new Chart(radar, {
+            type: "radar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Evidence score",
+                    data: scores,
+                    backgroundColor: "rgba(52,121,90,.16)",
+                    borderColor: "#34795a",
+                    pointBackgroundColor: "#34795a",
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                ...common,
+
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+
+                        ticks: {
+                            stepSize: 25,
+                            backdropColor: "transparent"
+                        },
+
+                        grid: {
+                            color: "rgba(120,140,125,.2)"
+                        },
+
+                        angleLines: {
+                            color: "rgba(120,140,125,.2)"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 3. DIMENSION COMPARISON BAR CHART
+    const bars = document.getElementById("dimensionBars");
+
+    if (bars && labels.length > 0) {
+        new Chart(bars, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Score / 100",
+                    data: scores,
+                    backgroundColor: "#4c8064",
+                    borderRadius: 7,
+                    maxBarThickness: 34
+                }]
+            },
+
+            options: {
+                ...common,
+
+                indexAxis: "y",
+
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 100,
+
+                        grid: {
+                            color: "rgba(120,140,125,.15)"
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+})();
+</script>
+
+{% endblock %}

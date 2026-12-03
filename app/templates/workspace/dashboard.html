@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block page_name %}Overview{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <span class="eyebrow">YOUR CAREER COMMAND CENTRE</span>
+    <h1>Welcome back{% if user.name %}, {{ user.name|e }}{% endif %}.<br>Make your next move with clarity.</h1>
+    <p>One connected workspace for your resume, job search, interview practice and career growth. Your saved information carries across every step.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="/match">Run resume match ↗</a><a class="btn btn-secondary" href="/jobs">Explore opportunities</a></div>
+  </div>
+  <div class="hero-orbit">cp<span style="color:var(--lime)">.</span></div>
+</section>
+
+<div class="grid grid-3" style="margin-top:18px">
+  <div class="stat-card"><span class="stat-icon">▤</span><div class="stat-label">Saved resumes</div><div class="stat-value">{{ counts.resumes or 0 }}</div><div class="stat-note">Reusable across analyses</div></div>
+  <div class="stat-card"><span class="stat-icon">◈</span><div class="stat-label">Match analyses</div><div class="stat-value">{{ counts.analyses or 0 }}</div><div class="stat-note">Resume and role comparisons</div></div>
+  <div class="stat-card"><span class="stat-icon">⌕</span><div class="stat-label">Saved opportunities</div><div class="stat-value">{{ counts.jobs or 0 }}</div><div class="stat-note">Your job shortlist</div></div>
+  <div class="stat-card"><span class="stat-icon">▦</span><div class="stat-label">Applications tracked</div><div class="stat-value">{{ counts.applications or 0 }}</div><div class="stat-note">From saved to offer</div></div>
+  <div class="stat-card"><span class="stat-icon">◉</span><div class="stat-label">Interview sessions</div><div class="stat-value">{{ counts.interviews or 0 }}</div><div class="stat-note">{{ counts.completed_interviews or 0 }} completed</div></div>
+  <div class="stat-card"><span class="stat-icon">⌁</span><div class="stat-label">Roadmap progress</div><div class="stat-value">{{ counts.completed_roadmap_tasks or 0 }} / {{ counts.roadmap_tasks or 0 }}</div><div class="stat-note">Learning actions completed</div></div>
+</div>
+
+<div class="section-row"><h2>Your career workflow</h2><a href="/activity">View agent activity →</a></div>
+<div class="grid grid-3">
+  <article class="feature-card"><div class="feature-icon">◈</div><h3>01 · Understand your fit</h3><p>Compare a saved resume with a saved job description. Review skill overlap, gaps, ATS signals and recommendations.</p><a href="/match">Open resume match →</a></article>
+  <article class="feature-card"><div class="feature-icon">⌕</div><h3>02 · Find the right roles</h3><p>Search opportunities by role and location, then save relevant roles into your shortlist and tracker.</p><a href="/jobs">Discover jobs →</a></article>
+  <article class="feature-card"><div class="feature-icon">✎</div><h3>03 · Prepare with intent</h3><p>Build role-focused resume versions, practise timed assessments and record spoken interview answers.</p><a href="/builder">Open resume studio →</a></article>
+</div>
+
+<div class="grid grid-2" style="margin-top:16px">
+  <section class="panel">
+    <h2 class="panel-title">Latest match analysis</h2><p class="panel-sub">Your most recent resume-to-role comparison</p>
+    {% if latest %}
+      <div class="score-layout"><div class="score-circle" style="--score:{{ latest.analysis.match_score }}%"><div><strong>{{ latest.analysis.match_score }}%</strong><small>match score</small></div></div><div><strong>{{ latest.resume_label }}</strong><p class="subtle" style="font-size:11px">Compared with {{ latest.jd_label }}</p><p class="subtle" style="font-size:10px">{{ latest.analysis.analysis_note }}</p><a class="btn btn-secondary btn-small" href="/match/{{ latest._id }}">Open analysis →</a></div></div>
+    {% else %}
+      <div class="empty-state"><strong>No analysis yet</strong><p>Save a resume and job description once, then run your first match.</p><a class="btn btn-primary" href="/library">Set up your library</a></div>
+    {% endif %}
+  </section>
+  <section class="panel"><h2 class="panel-title">Recent agent activity</h2><p class="panel-sub">Real workflow events recorded in your workspace</p>
+    {% if recent_events %}
+      {% for item in recent_events %}<div class="list-row"><div class="file-icon">✦</div><div class="file-meta"><strong>{{ item.action|e }}</strong><small>{{ item.agent|e }} · {{ item.detail|e }}</small></div><span class="status-pill">{{ item.status|e }}</span></div>{% endfor %}
+      <a class="btn btn-secondary btn-small" href="/activity">View all activity →</a>
+    {% else %}<div class="empty-state"><strong>No recent activity</strong><p>Resume analysis, interview practice and career actions will appear here when performed.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

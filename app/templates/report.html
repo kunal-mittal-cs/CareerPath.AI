@@ -1,0 +1,994 @@
+{% extends "base.html" %}
+
+{% block title %}Final Career Report | careerpath.ai{% endblock %}
+
+{% block content %}
+<style>
+    .report-wrap {
+        width: 100%;
+        max-width: 1100px;
+        margin: 28px auto;
+        padding: 20px;
+        color: #202438;
+    }
+
+    .report-header {
+        margin-bottom: 24px;
+    }
+
+    .report-eyebrow {
+        color: #315c43;
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .report-header h1 {
+        margin: 8px 0;
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.2;
+    }
+
+    .report-muted {
+        color: #687087;
+        line-height: 1.6;
+    }
+
+    .report-card {
+        min-width: 0;
+        margin-bottom: 20px;
+        padding: clamp(17px, 3vw, 26px);
+        background: #fff;
+        border: 1px solid #e6e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(30, 40, 70, .04);
+    }
+
+    .report-card > h2 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: clamp(1.2rem, 3vw, 1.55rem);
+    }
+
+    .report-score {
+        margin: 8px 0;
+        font-size: clamp(2.5rem, 7vw, 3.7rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -.04em;
+    }
+
+    .report-score small {
+        font-size: 1.15rem;
+        color: #687087;
+        letter-spacing: 0;
+    }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .report-stat {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid #e8eaf2;
+        border-radius: 13px;
+        background: #f8f9fc;
+        overflow-wrap: anywhere;
+    }
+
+    .report-stat p {
+        margin: 0;
+    }
+
+    .report-stat h3 {
+        margin: 7px 0 4px;
+        font-size: 1.5rem;
+    }
+
+    .report-progress {
+        height: 8px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #e8e9f1;
+    }
+
+    .report-progress span {
+        display: block;
+        width: var(--progress, 0%);
+        height: 100%;
+        border-radius: inherit;
+        background: #315c43;
+    }
+
+    .report-progress progress {
+        display: block;
+        width: 100%;
+        height: 8px;
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .report-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .status-correct {
+        background: #e8f7ee;
+        color: #155c34;
+    }
+
+    .status-incorrect {
+        background: #fff0f0;
+        color: #8f2222;
+    }
+
+    .status-unanswered,
+    .status-neutral {
+        background: #f0f1f5;
+        color: #555d72;
+    }
+
+    .status-recorded {
+        background: #e8f0ff;
+        color: #254a92;
+    }
+
+    .report-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .report-section-heading h2 {
+        margin: 0 0 6px;
+    }
+
+    .report-question {
+        min-width: 0;
+        margin-top: 12px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid #e6e8f0;
+        border-radius: 13px;
+        background: #fff;
+    }
+
+    .report-question summary {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .report-question summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .report-question summary::after {
+        content: "+";
+        margin-left: auto;
+        color: #315c43;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .report-question details[open] > summary::after {
+        content: "−";
+    }
+
+    .question-number {
+        display: inline-flex;
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #edf4ed;
+        color: #315c43;
+        font-size: .82rem;
+        font-weight: 800;
+    }
+
+    .question-summary-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .question-summary-content strong {
+        display: block;
+        margin-bottom: 8px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .question-summary-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .question-detail {
+        padding: 0 16px 18px;
+        border-top: 1px solid #eef0f5;
+    }
+
+    .answer-option {
+        margin: 9px 0;
+        padding: 12px 13px;
+        border: 1px solid #e0e3eb;
+        border-radius: 10px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .answer-option.selected-correct,
+    .answer-option.correct-answer {
+        background: #e8f7ee;
+        border-color: #239454;
+        color: #155c34;
+    }
+
+    .answer-option.selected-wrong {
+        background: #fff0f0;
+        border-color: #d94141;
+        color: #8f2222;
+    }
+
+    .report-note {
+        margin-top: 12px;
+        padding: 13px 15px;
+        border-radius: 10px;
+        background: #f7f6fc;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .report-list {
+        padding-left: 22px;
+    }
+
+    .report-list li {
+        margin: 7px 0;
+        line-height: 1.55;
+    }
+
+    .report-empty {
+        padding: 15px;
+        border: 1px dashed #d7dbe6;
+        border-radius: 12px;
+        color: #687087;
+        line-height: 1.6;
+    }
+
+    .report-bottom-nav {
+        display: flex;
+        justify-content: flex-start;
+        margin: 26px 0 12px;
+    }
+
+    .report-home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: #315c43;
+        color: #fff;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .report-home-button:hover {
+        background: #315c43;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .report-muted,
+    .report-note,
+    .report-question,
+    .report-stat {
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 600px) {
+        .report-wrap {
+            margin: 12px auto;
+            padding: 10px;
+        }
+
+        .report-card {
+            border-radius: 14px;
+        }
+
+        .report-question summary {
+            padding: 13px;
+            gap: 9px;
+        }
+
+        .question-detail {
+            padding: 0 13px 15px;
+        }
+
+        .report-bottom-nav,
+        .report-home-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<main class="report-wrap">
+    <header class="report-header">
+        <p class="report-eyebrow">Career Readiness Report</p>
+        <h1>Your Final Report</h1>
+        <p class="report-muted">Attempt date: {{ created_display }}</p>
+    </header>
+
+    <!-- OVERALL SCORE -->
+    {% if report_ready %}
+        <section class="report-card">
+            <p class="report-eyebrow">Overall performance</p>
+
+            <h2 class="report-score">
+                {{ overall_score }}<small>/100</small>
+            </h2>
+
+            <p class="report-muted">
+                Your overall score combines the online assessment (40%)
+                and interview (60%).
+            </p>
+
+            <div class="report-grid">
+                <div class="report-stat">
+                    <p class="report-muted">Online assessment</p>
+                    <h3>{{ assessment_percentage }}/100</h3>
+                    <p class="report-muted">40% of overall score</p>
+                    <div class="report-progress"
+                         style="--progress: {{ assessment_percentage }}%;">
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Interview</p>
+                    <h3>{{ interview_percentage }}/100</h3>
+                    <p class="report-muted">60% of overall score</p>
+                    <div class="report-progress"
+                         style="--progress: {{ interview_percentage }}%;">
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% else %}
+        <section class="report-card">
+            <p class="report-eyebrow">Overall performance</p>
+            <h2>Overall score unavailable</h2>
+
+            <p class="report-muted">
+                The overall score will appear when both the online assessment
+                and interview scores are available.
+            </p>
+
+            {% if assessment.get("status") != "submitted" %}
+                <p>The online assessment has not been submitted.</p>
+            {% endif %}
+
+            {% if interview.get("status") == "evaluating" %}
+                <p>The interview is currently being evaluated.</p>
+            {% elif interview.get("status") == "evaluation_failed" %}
+                <p>
+                    Interview evaluation failed. Your saved recordings may
+                    still be available.
+                </p>
+            {% elif interview.get("status") == "completed"
+                  and interview_percentage is none %}
+                <p>
+                    No interview score is available. There may have been no
+                    recorded responses or no usable transcript.
+                </p>
+            {% else %}
+                <p>
+                    The interview has not yet been completed and evaluated.
+                </p>
+            {% endif %}
+
+            <div class="report-grid">
+                <div class="report-stat">
+                    <p class="report-muted">Online assessment</p>
+                    <h3>
+                        {% if assessment_percentage is not none %}
+                            {{ assessment_percentage }}/100
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Interview</p>
+                    <h3>
+                        {% if interview_percentage is not none %}
+                            {{ interview_percentage }}/100
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- RESUME ANALYSIS -->
+    <section class="report-card">
+        <h2>Resume Analysis</h2>
+        <p class="report-muted">
+            A summary of the resume analysis available for this attempt.
+        </p>
+
+        {% if resume_match_score is not none %}
+            <div class="report-stat">
+                <p class="report-muted">Resume match score</p>
+                <h3>
+                    {{ resume_match_score }}{% if resume_match_score <= 100 %}/100{% endif %}
+                </h3>
+            </div>
+        {% else %}
+            <p class="report-empty">No resume match score is available.</p>
+        {% endif %}
+
+        {% if analysis.get("strengths") %}
+            <h3>Strengths</h3>
+            <ul class="report-list">
+                {% for item in analysis.get("strengths", []) %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if analysis.get("weaknesses") %}
+            <h3>Areas to improve</h3>
+            <ul class="report-list">
+                {% for item in analysis.get("weaknesses", []) %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if analysis.get("skill_gaps") %}
+            <h3>Skill gaps</h3>
+            <ul class="report-list">
+                {% for item in analysis.get("skill_gaps", []) %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if analysis.get("recommendations") %}
+            <h3>Recommendations</h3>
+            <ul class="report-list">
+                {% for item in analysis.get("recommendations", []) %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if not analysis.get("strengths")
+              and not analysis.get("weaknesses")
+              and not analysis.get("skill_gaps")
+              and not analysis.get("recommendations")
+              and resume_match_score is none %}
+            <p class="report-empty">
+                Resume analysis details have not been saved for this attempt.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- ONLINE ASSESSMENT -->
+    <section class="report-card">
+        <div class="report-section-heading">
+            <div>
+                <h2>Online Assessment</h2>
+                <p class="report-muted">
+                    Your score and answer counts are shown first.
+                    Expand any question to review its options and explanation.
+                </p>
+            </div>
+
+            {% if assessment.get("status") == "submitted" %}
+                <span class="report-status status-recorded">Submitted</span>
+            {% else %}
+                <span class="report-status status-neutral">Not submitted</span>
+            {% endif %}
+        </div>
+
+        {% if assessment.get("status") == "submitted" %}
+            <div class="report-grid">
+                <div class="report-stat">
+                    <p class="report-muted">Score</p>
+                    <h3>{{ assessment.get("score", 0) }}/{{ assessment_total }}</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Percentage</p>
+                    <h3>
+                        {% if assessment_percentage is not none %}
+                            {{ assessment_percentage }}%
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Correct</p>
+                    <h3>{{ assessment_correct_count }}</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Incorrect</p>
+                    <h3>{{ assessment_incorrect_count }}</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Unanswered</p>
+                    <h3>{{ assessment_unanswered_count }}</h3>
+                </div>
+            </div>
+
+            {% if assessment_review %}
+                <h3 style="margin-top: 25px;">Question review</h3>
+
+                {% for item in assessment_review %}
+                    <article class="report-question">
+                        <details>
+                            <summary>
+                                <span class="question-number">{{ item.number }}</span>
+
+                                <span class="question-summary-content">
+                                    <strong>{{ item.question }}</strong>
+
+                                    <span class="question-summary-meta">
+                                        {% if item.result == "correct" %}
+                                            <span class="report-status status-correct">
+                                                Correct
+                                            </span>
+                                        {% elif item.result == "incorrect" %}
+                                            <span class="report-status status-incorrect">
+                                                Incorrect
+                                            </span>
+                                        {% else %}
+                                            <span class="report-status status-unanswered">
+                                                Not answered
+                                            </span>
+                                        {% endif %}
+                                    </span>
+                                </span>
+                            </summary>
+
+                            <div class="question-detail">
+                                {% for option in item.options %}
+                                    <div class="answer-option
+                                        {% if item.correct_index == loop.index0 and item.selected_index == loop.index0 %}
+                                            selected-correct
+                                        {% elif item.selected_index == loop.index0 and item.result == 'incorrect' %}
+                                            selected-wrong
+                                        {% elif item.correct_index == loop.index0 %}
+                                            correct-answer
+                                        {% endif %}">
+
+                                        <strong>
+                                            {{ ["A", "B", "C", "D", "E", "F"][loop.index0] if loop.index0 < 6 else loop.index }}.
+                                        </strong>
+
+                                        {{ option }}
+
+                                        {% if item.selected_index == loop.index0 %}
+                                            <strong> — Your answer</strong>
+                                        {% endif %}
+
+                                        {% if item.correct_index == loop.index0 %}
+                                            <strong> — Correct answer</strong>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+
+                                <p>
+                                    <strong>Your answer:</strong>
+                                    {{ item.selected_answer if item.selected_answer is not none else "Not answered" }}
+                                </p>
+
+                                <p>
+                                    <strong>Correct answer:</strong>
+                                    {% if item.correct_answer is not none %}
+                                        {{ item.correct_answer }}
+                                    {% else %}
+                                        <span class="report-muted">
+                                            Not available in saved question data.
+                                        </span>
+                                    {% endif %}
+                                </p>
+
+                                {% if item.explanation %}
+                                    <div class="report-note">
+                                        <strong>Explanation</strong>
+                                        <p>{{ item.explanation }}</p>
+                                    </div>
+                                {% else %}
+                                    <p class="report-muted">
+                                        No explanation was saved for this question.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </details>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="report-empty">
+                    No saved assessment questions are available to review.
+                </p>
+            {% endif %}
+        {% else %}
+            <p class="report-empty">
+                The online assessment has not been submitted, so its final
+                score and question review are not available yet.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- INTERVIEW -->
+    <section class="report-card">
+        <div class="report-section-heading">
+            <div>
+                <h2>Interview Evaluation</h2>
+                <p class="report-muted">
+                    Review the interview summary first, then expand a question
+                    to inspect its response and saved feedback.
+                </p>
+            </div>
+
+            {% if interview.get("status") == "completed" %}
+                <span class="report-status status-recorded">Completed</span>
+            {% elif interview.get("status") == "evaluating" %}
+                <span class="report-status status-neutral">Evaluating</span>
+            {% elif interview.get("status") == "evaluation_failed" %}
+                <span class="report-status status-incorrect">Evaluation failed</span>
+            {% else %}
+                <span class="report-status status-neutral">
+                    {{ interview.get("status", "Not started") | replace("_", " ") | title }}
+                </span>
+            {% endif %}
+        </div>
+
+        {% if evaluation_visible %}
+            <div class="report-grid">
+                <div class="report-stat">
+                    <p class="report-muted">Interview score</p>
+                    <h3>{{ interview_percentage }}/100</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Recorded responses</p>
+                    <h3>{{ interview_answered_count }}</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Skipped</p>
+                    <h3>{{ interview_skipped_count }}</h3>
+                </div>
+
+                <div class="report-stat">
+                    <p class="report-muted">Unrecorded</p>
+                    <h3>{{ interview_unrecorded_count }}</h3>
+                </div>
+            </div>
+
+            {% if interview_strengths %}
+                <h3 style="margin-top: 25px;">Strengths</h3>
+                <ul class="report-list">
+                    {% for item in interview_strengths %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if interview_weaknesses %}
+                <h3>Areas to improve</h3>
+                <ul class="report-list">
+                    {% for item in interview_weaknesses %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if interview_recommendations %}
+                <h3>Recommendations</h3>
+                <ul class="report-list">
+                    {% for item in interview_recommendations %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if interview_review %}
+                <div class="report-card" style="margin-top:22px">
+                    <h3 style="margin:0 0 8px">Interview performance by question</h3>
+                    <p class="report-muted">Scores come from the saved answer evaluation. Unrecorded or unavailable answers are not assigned fabricated scores.</p>
+                    {% for item in interview_review %}
+                        {% if item.score is not none %}
+                        <div style="margin:13px 0">
+                            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px"><span>Q{{ item.number }} · {{ item.question|truncate(78) }}</span><strong>{{ item.score }}/100</strong></div>
+                            <div style="height:10px;background:#e9f0eb;border-radius:20px;overflow:hidden;margin-top:7px"><span style="display:block;width:{{ [[item.score|int,0]|max,100]|min }}%;height:100%;background:linear-gradient(90deg,#245d46,#8bbd8c);border-radius:20px"></span></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <h3 style="margin-top: 25px;">Question-by-question review</h3>
+
+                {% for item in interview_review %}
+                    <article class="report-question">
+                        <details>
+                            <summary>
+                                <span class="question-number">{{ item.number }}</span>
+
+                                <span class="question-summary-content">
+                                    <strong>{{ item.question }}</strong>
+
+                                    <span class="question-summary-meta">
+                                        {% if item.response_status == "answered" %}
+                                            <span class="report-status status-recorded">
+                                                Response transcribed
+                                            </span>
+                                        {% elif item.response_status == "recorded_no_transcript" %}
+                                            <span class="report-status status-neutral">
+                                                Recording saved; transcript unavailable
+                                            </span>
+                                        {% elif item.response_status == "skipped" %}
+                                            <span class="report-status status-unanswered">
+                                                Skipped — no response
+                                            </span>
+                                        {% else %}
+                                            <span class="report-status status-unanswered">
+                                                No response recorded
+                                            </span>
+                                        {% endif %}
+
+                                        {% if item.score is not none %}
+                                            <span class="report-status status-neutral">
+                                                Score: {{ item.score }}/100
+                                            </span>
+                                        {% endif %}
+                                    </span>
+                                </span>
+                            </summary>
+
+                            <div class="question-detail">
+                                <p class="report-muted">
+                                    Category:
+                                    {{ item.category | replace("_", " ") | title }}
+                                </p>
+
+                                <h4>Your response</h4>
+
+                                {% if item.audio_url %}
+                                    <div class="recording-player">
+                                        <div class="recording-player-heading">
+                                            <strong>Original voice recording</strong>
+                                            <span class="recording-actions">
+                                                <a class="secondary-button"
+                                                   href="{{ item.audio_url }}?download=true">Download audio</a>
+                                                {% if item.transcript_url %}
+                                                    <a class="secondary-button" href="{{ item.transcript_url }}">Download transcript</a>
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        <audio controls preload="metadata"
+                                               src="{{ item.audio_url }}">
+                                            Your browser does not support audio playback.
+                                        </audio>
+                                    </div>
+                                {% endif %}
+
+                                {% if item.transcript %}
+                                    <div class="report-note">
+                                        {{ item.transcript }}
+                                    </div>
+                                {% elif item.response_status == "recorded_no_transcript" %}
+                                    <p class="report-empty">
+                                        A recording was saved, but its transcript
+                                        is not available. No transcript-based
+                                        feedback is shown here.
+                                    </p>
+                                {% elif item.response_status == "skipped" %}
+                                    <p class="report-empty">
+                                        No response — this question was skipped.
+                                    </p>
+                                {% else %}
+                                    <p class="report-empty">
+                                        No response was recorded for this question.
+                                    </p>
+                                {% endif %}
+
+                                {% if item.feedback %}
+                                    <h4>Evaluation feedback</h4>
+                                    <div class="report-note">
+                                        {{ item.feedback }}
+                                    </div>
+                                {% endif %}
+
+                                {% if item.strengths %}
+                                    <h4>Strengths</h4>
+                                    <ul class="report-list">
+                                        {% for strength in item.strengths %}
+                                            <li>{{ strength }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+
+                                {% if item.improvements %}
+                                    <h4>Suggested improvements</h4>
+                                    <ul class="report-list">
+                                        {% for improvement in item.improvements %}
+                                            <li>{{ improvement }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+
+                                {% if item.suggested_answer %}
+                                    <details>
+                                        <summary>View suggested answer</summary>
+                                        <div class="report-note">
+                                            {{ item.suggested_answer }}
+                                        </div>
+                                    </details>
+                                {% endif %}
+
+                                {% if not item.feedback
+                                      and not item.strengths
+                                      and not item.improvements
+                                      and not item.suggested_answer %}
+                                    <p class="report-muted">
+                                        No question-level evaluation details
+                                        were saved for this response.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </details>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="report-empty">
+                    No question-level interview data is available.
+                </p>
+            {% endif %}
+
+        {% elif interview.get("status") == "completed" %}
+            <p class="report-empty">
+                The interview is complete, but no valid interview score is
+                available. Skipped or unrecorded answers are not scored as
+                spoken responses.
+            </p>
+
+            {% if interview_review %}
+                {% for item in interview_review %}
+                    <article class="report-question">
+                        <details>
+                            <summary>
+                                <span class="question-number">{{ item.number }}</span>
+                                <span class="question-summary-content">
+                                    <strong>{{ item.question }}</strong>
+                                    <span class="question-summary-meta">
+                                        <span class="report-status status-neutral">
+                                            {% if item.response_status == "skipped" %}
+                                                Skipped — no response
+                                            {% elif item.response_status == "recorded_no_transcript" %}
+                                                Recording saved; transcript unavailable
+                                            {% elif item.response_status == "answered" %}
+                                                Response transcribed
+                                            {% else %}
+                                                No response recorded
+                                            {% endif %}
+                                        </span>
+                                    </span>
+                                </span>
+                            </summary>
+
+                            <div class="question-detail">
+                                {% if item.audio_url %}
+                                    <div class="recording-player">
+                                        <div class="recording-player-heading">
+                                            <strong>Original voice recording</strong>
+                                            <span class="recording-actions">
+                                                <a class="secondary-button"
+                                                   href="{{ item.audio_url }}?download=true">Download audio</a>
+                                                {% if item.transcript_url %}
+                                                    <a class="secondary-button" href="{{ item.transcript_url }}">Download transcript</a>
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        <audio controls preload="metadata" src="{{ item.audio_url }}">
+                                            Your browser does not support audio playback.
+                                        </audio>
+                                    </div>
+                                {% endif %}
+                                {% if item.transcript %}
+                                    <h4>Your transcript</h4>
+                                    <div class="report-note">{{ item.transcript }}</div>
+                                {% elif item.response_status == "skipped" %}
+                                    <p class="report-empty">
+                                        No response — this question was skipped.
+                                    </p>
+                                {% elif item.response_status == "recorded_no_transcript" %}
+                                    <p class="report-empty">
+                                        The recording exists, but no transcript is available.
+                                    </p>
+                                {% else %}
+                                    <p class="report-empty">
+                                        No response was recorded.
+                                    </p>
+                                {% endif %}
+
+                                {% if item.feedback %}
+                                    <h4>Evaluation feedback</h4>
+                                    <div class="report-note">{{ item.feedback }}</div>
+                                {% endif %}
+                            </div>
+                        </details>
+                    </article>
+                {% endfor %}
+            {% endif %}
+
+        {% elif interview.get("status") == "evaluation_failed" %}
+            <p class="report-empty">
+                Interview evaluation failed. Your recordings may still be saved,
+                but an interview score is not available.
+            </p>
+
+        {% elif interview.get("status") == "evaluating" %}
+            <p class="report-empty">
+                Your interview is currently being transcribed and evaluated.
+                Reopen this report after processing is complete.
+            </p>
+
+        {% else %}
+            <p class="report-empty">
+                Interview feedback will appear after the interview has been
+                completed and processed.
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- The only bottom navigation button -->
+    <nav class="report-bottom-nav" aria-label="Report navigation">
+        <a class="report-home-button" href="/">&#8592; Back to Home</a>
+    </nav>
+</main>
+{% endblock %}
+
+<style>
+.recording-player{margin:14px 0 20px;padding:16px;border:1px solid #dce8df;border-radius:14px;background:linear-gradient(135deg,#f5faf6,#fff)}
+.recording-player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#173e32}
+.recording-player audio{display:block;width:100%;min-height:42px}
+@media(max-width:600px){.recording-player-heading{align-items:flex-start;flex-direction:column}.recording-player-heading .secondary-button{width:100%}}
+</style>

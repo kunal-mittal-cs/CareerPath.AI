@@ -1,0 +1,193 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="home-page">
+
+    <!-- Welcome header -->
+    <header class="home-header">
+        <div class="home-welcome">
+            <span class="eyebrow">YOUR CAREER WORKSPACE</span>
+
+            <h1>Welcome back, {{ user.name or "there" }}.</h1>
+
+            <p class="muted">
+                Build confidence, strengthen your skills, and get ready for
+                your next career opportunity — one step at a time.
+            </p>
+
+            <div class="home-header-actions">
+                <a class="primary-button" href="/analysis">
+                    Start Resume Analysis <span aria-hidden="true">→</span>
+                </a>
+
+                <a class="secondary-button" href="/history">
+                    View My History
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Featured action -->
+    <section class="home-featured">
+        <div class="featured-decoration" aria-hidden="true">✦</div>
+
+        <div class="featured-content">
+            <span class="eyebrow">RECOMMENDED FIRST STEP</span>
+
+            <h2>Discover how well your resume fits your target role.</h2>
+
+            <p>
+                Upload your resume and a job description to explore your
+                strengths, identify skill gaps, and get practical
+                recommendations tailored to your career goals.
+            </p>
+
+            <a class="primary-button featured-button" href="/analysis">
+                Analyze My Resume <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="featured-visual" aria-hidden="true">
+            <div class="visual-document">
+                <div class="document-symbol">CV</div>
+                <div class="document-line document-line-long"></div>
+                <div class="document-line"></div>
+                <div class="document-line document-line-short"></div>
+                <div class="document-divider"></div>
+                <div class="document-check">✓</div>
+                <div class="document-line document-line-long"></div>
+                <div class="document-line document-line-short"></div>
+            </div>
+
+            <div class="visual-floating-badge">
+                <span class="floating-badge-icon">✓</span>
+                <span>Ready to improve</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Preparation journey -->
+    <section class="home-workflow">
+        <div class="home-section-heading">
+            <div>
+                <span class="eyebrow">YOUR PREPARATION JOURNEY</span>
+                <h2>From preparation to progress</h2>
+                <p class="muted">
+                    Everything you need to practice, improve, and review
+                    your career readiness in one place.
+                </p>
+            </div>
+        </div>
+
+        <div class="home-feature-grid">
+
+            <!-- Step 1 -->
+            <article class="home-feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-step">01</span>
+                    <span class="feature-card-icon" aria-hidden="true">▤</span>
+                </div>
+
+                <h3>Resume Analysis</h3>
+
+                <p>
+                    Compare your resume with a target job, understand your
+                    strengths, and discover skills you may need to develop.
+                </p>
+
+                <a class="feature-link" href="/analysis">
+                    Analyze Resume <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <!-- Step 2 -->
+            <article class="home-feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-step">02</span>
+                    <span class="feature-card-icon" aria-hidden="true">◉</span>
+                </div>
+
+                <h3>Online Assessment</h3>
+
+                <p>
+                    Test your role-specific knowledge with a timed,
+                    multiple-choice assessment and review your results.
+                </p>
+
+                <a class="feature-link" href="/history">
+                    Find an Assessment <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <!-- Step 3 -->
+            <article class="home-feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-step">03</span>
+                    <span class="feature-card-icon" aria-hidden="true">♫</span>
+                </div>
+
+                <h3>Audio Interview</h3>
+
+                <p>
+                    Practice interview questions by recording your answers
+                    and receive feedback to help improve your responses.
+                </p>
+
+                <a class="feature-link" href="/history">
+                    Continue Preparation <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+            <!-- Step 4 -->
+            <article class="home-feature-card">
+                <div class="feature-card-top">
+                    <span class="feature-step">04</span>
+                    <span class="feature-card-icon" aria-hidden="true">▥</span>
+                </div>
+
+                <h3>Final Report</h3>
+
+                <p>
+                    Review your assessment and interview performance,
+                    strengths, improvement areas, and recommendations.
+                </p>
+
+                <a class="feature-link" href="/history">
+                    Review My Results <span aria-hidden="true">→</span>
+                </a>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- History callout -->
+    <section class="home-history-banner">
+        <div class="history-banner-icon" aria-hidden="true">↻</div>
+
+        <div class="history-banner-content">
+            <h3>Your journey, saved in one place</h3>
+            <p class="muted">
+                Return to previous resume analyses, continue unfinished
+                assessments or interviews, and revisit completed reports
+                whenever you need them.
+            </p>
+        </div>
+
+        <a class="secondary-button history-banner-button" href="/history">
+            Open History <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <!-- Closing message -->
+    <footer class="home-footer">
+        <div>
+            <span class="eyebrow">KEEP MOVING FORWARD</span>
+            <p class="muted">
+                Small improvements today can make a difference tomorrow.
+            </p>
+        </div>
+    </footer>
+
+</section>
+{% endblock %}

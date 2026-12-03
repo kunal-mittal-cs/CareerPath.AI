@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .upload-page {
+        width: min(100% - 32px, 900px);
+        margin: 32px auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .upload-card, .info-card {
+        min-width: 0;
+        padding: clamp(18px, 3vw, 30px);
+        border: 1px solid var(--border-color, #e5e7eb);
+        border-radius: 18px;
+        background: var(--card-bg, #fff);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    .upload-card h1 {
+        margin: 8px 0;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+    }
+
+    .upload-muted {
+        color: var(--muted, #64748b);
+        line-height: 1.6;
+    }
+
+    .upload-card label {
+        display: block;
+        margin: 18px 0 8px;
+        font-weight: 600;
+    }
+
+    .upload-card input[type="file"],
+    .upload-card textarea {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid var(--border-color, #d1d5db);
+        border-radius: 10px;
+        background: var(--input-bg, #fff);
+        color: inherit;
+        font: inherit;
+    }
+
+    .upload-card textarea {
+        resize: vertical;
+        min-height: 130px;
+    }
+
+    .upload-card input:focus,
+    .upload-card textarea:focus {
+        outline: 2px solid #6366f1;
+        outline-offset: 2px;
+    }
+
+    .upload-submit {
+        width: 100%;
+        margin-top: 20px;
+        padding: 13px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #4f46e5;
+        color: white;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .upload-submit:hover { background: #4338ca; }
+
+    .upload-error {
+        padding: 12px;
+        margin: 16px 0;
+        border-radius: 10px;
+        background: #fef2f2;
+        color: #b91c1c;
+        overflow-wrap: anywhere;
+    }
+
+    .info-card h2 { margin-top: 0; font-size: 1.15rem; }
+    .info-card li { margin: 12px 0; line-height: 1.5; }
+
+    @media (max-width: 700px) {
+        .upload-page {
+            width: calc(100% - 24px);
+            margin: 18px auto;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .upload-page { width: calc(100% - 16px); margin: 12px auto; }
+        .upload-card, .info-card { padding: 16px; border-radius: 12px; }
+    }
+</style>
+
+<main class="upload-page">
+    <section class="upload-card">
+        <p class="upload-muted">CAREERPATH.AI · RESUME REVIEW</p>
+        <h1>Analyze your resume</h1>
+        <p class="upload-muted">
+            Compare your resume with the job you want.
+        </p>
+
+        {% if error %}
+            <div class="upload-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form action="/analysis" method="post" enctype="multipart/form-data">
+            <label for="resume">Resume (PDF or DOCX, max 5 MB)</label>
+            <input
+                id="resume"
+                name="resume"
+                type="file"
+                accept=".pdf,.docx"
+                required
+            >
+
+            <label for="jd_file">Job description file (optional)</label>
+            <input
+                id="jd_file"
+                name="jd_file"
+                type="file"
+                accept=".pdf,.docx"
+            >
+
+            <label for="jd_text">Or paste the job description</label>
+            <textarea
+                id="jd_text"
+                name="jd_text"
+                rows="5"
+                maxlength="30000"
+                placeholder="Paste job responsibilities, requirements and skills..."
+            ></textarea>
+
+            <button class="upload-submit" type="submit">
+                Analyze Resume
+            </button>
+        </form>
+
+        <p class="upload-muted">
+            If you provide both job description options, the uploaded file takes priority.
+        </p>
+        <a href="/">← Back to home</a>
+    </section>
+
+    <aside class="info-card">
+        <h2>How it works</h2>
+        <ol>
+            <li>Upload your resume.</li>
+            <li>Add the job description.</li>
+            <li>Review your match score and skill gaps.</li>
+            <li>Continue to interview preparation.</li>
+        </ol>
+        <p class="upload-muted">
+            Tip: Use a text-based PDF or DOCX for better resume extraction.
+        </p>
+    </aside>
+</main>
+{% endblock %}

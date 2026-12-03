@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block page_name %}Resume studio{% endblock %}
+{% block content %}
+<header class="page-head builder-page-head">
+  <div><span class="eyebrow">RESUME WORKSHOP</span><h1>Resume studio</h1><p>Create a polished, role-focused resume. Your original upload remains unchanged.</p></div>
+  <div class="builder-head-actions"><span class="pill">{{ 'Gemini connected' if ai_enabled else 'Local editing available' }}</span>{% if current %}<a class="btn btn-secondary" href="/builder/{{ current._id }}/pdf">Export PDF ↓</a><a class="btn btn-secondary" href="/builder/{{ current._id }}/docx">Export DOCX ↓</a>{% endif %}</div>
+</header>
+<div class="builder-layout">
+  <aside class="builder-side-column">
+    <section class="panel builder-source-panel">
+      <h2 class="panel-title">Start from your library</h2>
+      <p class="panel-sub">Create a truthful draft using the source resume and a target role.</p>
+      {% if source and jds %}
+      <form method="post" action="/builder/tailor">
+        <div class="field"><label for="sourceResume">Source resume</label><select id="sourceResume" name="resume_id">{% for r in resumes %}<option value="{{ r._id }}" {% if r.is_default %}selected{% endif %}>{{ r.label }}{% if r.is_default %} · Default{% endif %}</option>{% endfor %}</select></div>
+        <div class="field"><label for="targetJd">Target job description</label><select id="targetJd" name="jd_id">{% for j in jds %}<option value="{{ j._id }}">{{ j.label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="tailorTitle">Version name</label><input id="tailorTitle" name="title" value="Tailored resume draft" maxlength="120"></div>
+        <button class="btn btn-primary" type="submit">Create tailored draft ↗</button>
+      </form>
+      {% else %}
+      <div class="empty-state"><strong>Save a resume and job description first</strong><p>The studio uses your private library to create reusable drafts.</p><a class="btn btn-primary" href="/library">Open my library</a></div>
+      {% endif %}
+      {% if source and source._id %}<a class="builder-original-link" href="/library/{{ source._id }}/download">Download original resume ↓</a>{% endif %}
+    </section>
+    <section class="panel builder-versions-panel">
+      <div class="builder-section-title"><div><h2 class="panel-title">Your versions</h2><p class="panel-sub">{{ versions|length }} saved version{{ '' if versions|length == 1 else 's' }}</p></div><span class="file-icon">CV</span></div>
+      {% for v in versions %}
+      <article class="builder-version {% if current and current._id == v._id %}is-current{% endif %}">
+        <a class="builder-version-open" href="/builder?version_id={{ v._id }}"><strong>{{ v.title }}</strong><small>{{ v.updated_at.strftime('%d %b %Y · %H:%M') if v.updated_at else v.created_at.strftime('%d %b %Y · %H:%M') if v.created_at else 'Saved version' }}</small></a>
+        <div class="builder-version-links"><a href="/builder/{{ v._id }}/pdf">PDF</a><a href="/builder/{{ v._id }}/docx">DOCX</a></div>
+        <div class="builder-version-tools">
+          <form method="post" action="/builder/{{ v._id }}/rename" class="builder-rename-form"><input aria-label="New version name" name="title" value="{{ v.title }}" maxlength="120"><button class="btn btn-quiet btn-small" type="submit">Rename</button></form>
+          <form method="post" action="/builder/{{ v._id }}/duplicate"><button class="btn btn-quiet btn-small" type="submit">Duplicate</button></form>
+          <form method="post" action="/builder/{{ v._id }}/delete" onsubmit="return confirm('Delete this saved resume version?')"><button class="btn btn-quiet btn-small danger-text" type="submit">Delete</button></form>
+        </div>
+      </article>
+      {% else %}<div class="empty-state">No saved versions yet. Create one from your library or start with a blank document.</div>{% endfor %}
+    </section>
+  </aside>
+
+  <section class="panel builder-workspace-panel">
+    <div class="builder-workspace-heading"><div><span class="eyebrow">DOCUMENT EDITOR</span><h2>{{ current.title if current else 'New resume document' }}</h2><p class="panel-sub">Use the formatting controls, then save a version. Exported files are generated from the saved document.</p></div><span class="builder-autosave-indicator" id="editorState">Unsaved changes</span></div>
+    <form id="resumeForm" method="post" action="{% if current %}/builder/{{ current._id }}/update{% else %}/builder/save{% endif %}">
+      <div class="builder-document-settings">
+        <div class="field"><label for="versionTitle">Document name</label><input id="versionTitle" name="title" maxlength="120" required value="{{ current.title if current else 'My resume' }}"></div>
+        <div class="field"><label for="templateChoice">Template</label><select id="templateChoice" name="template"><option value="clean" {% if not current or current.template=='clean' %}selected{% endif %}>ATS professional</option><option value="modern" {% if current and current.template=='modern' %}selected{% endif %}>Modern professional</option><option value="classic" {% if current and current.template=='classic' %}selected{% endif %}>Classic</option><option value="technical" {% if current and current.template=='technical' %}selected{% endif %}>Technical</option><option value="student" {% if current and current.template=='student' %}selected{% endif %}>Student / fresher</option><option value="compact" {% if current and current.template=='compact' %}selected{% endif %}>Compact</option></select></div>
+        <div class="field"><label for="pageSize">Page size</label><select id="pageSize" name="page_size"><option value="A4" {% if not current or current.page_size=='A4' %}selected{% endif %}>A4</option><option value="Letter" {% if current and current.page_size=='Letter' %}selected{% endif %}>US Letter</option></select></div>
+        <div class="field"><label for="pageMargins">Margins</label><select id="pageMargins" name="margins"><option value="narrow" {% if current and current.margins=='narrow' %}selected{% endif %}>Narrow</option><option value="normal" {% if not current or current.margins=='normal' %}selected{% endif %}>Normal</option><option value="wide" {% if current and current.margins=='wide' %}selected{% endif %}>Wide</option></select></div>
+      </div>
+      <div class="resume-toolbar" role="toolbar" aria-label="Resume formatting">
+        <button type="button" data-cmd="undo" title="Undo">↶</button><button type="button" data-cmd="redo" title="Redo">↷</button><span class="toolbar-separator"></span>
+        <select data-cmd="formatBlock" aria-label="Text style"><option value="p">Paragraph</option><option value="h1">Title</option><option value="h2">Section heading</option><option value="h3">Subheading</option></select>
+        <select data-cmd="fontName" aria-label="Font family"><option value="Arial">Arial</option><option value="Calibri">Calibri</option><option value="Georgia">Georgia</option><option value="'Times New Roman'">Times New Roman</option><option value="Verdana">Verdana</option></select>
+        <select data-cmd="fontSize" aria-label="Font size"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Heading</option></select>
+        <span class="toolbar-separator"></span><button type="button" data-cmd="bold" title="Bold"><b>B</b></button><button type="button" data-cmd="italic" title="Italic"><i>I</i></button><button type="button" data-cmd="underline" title="Underline"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+        <label class="toolbar-color" title="Text color">A<input type="color" id="textColor" value="#173b32" aria-label="Text color"></label><label class="toolbar-color highlight-color" title="Highlight color">▰<input type="color" id="highlightColor" value="#bfe6a5" aria-label="Highlight color"></label>
+        <span class="toolbar-separator"></span><button type="button" data-cmd="justifyLeft" title="Align left">☰</button><button type="button" data-cmd="justifyCenter" title="Align center">≡</button><button type="button" data-cmd="justifyRight" title="Align right">☷</button>
+        <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">• List</button><button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-cmd="outdent" title="Decrease indent">⇤</button><button type="button" data-cmd="indent" title="Increase indent">⇥</button>
+        <span class="toolbar-separator"></span><button type="button" id="addLink" title="Insert hyperlink">↗ Link</button><button type="button" id="addPageBreak" title="Insert page break">Page break</button>
+      </div>
+      <div class="builder-editor-stage">
+        <div class="resume-paper" id="resumePaper">
+          <div id="resumeEditor" class="resume-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Resume document editor" spellcheck="true"></div>
+        </div>
+      </div>
+      <textarea name="content" id="resumeContent" hidden>{{ current.content if current else source.text if source else '' }}</textarea>
+      <div class="builder-save-row"><p id="editorHint">Tip: keep headings clear and use measurable, truthful achievements.</p><div><button class="btn btn-secondary" type="button" id="saveAsNew">Save as new version</button><button class="btn btn-primary" type="submit">{{ 'Save changes' if current else 'Save resume' }} ↗</button></div></div>
+    </form>
+  </section>
+</div>
+<script>
+(() => {
+  const form=document.getElementById('resumeForm'), editor=document.getElementById('resumeEditor'), content=document.getElementById('resumeContent');
+  const state=document.getElementById('editorState'), template=document.getElementById('templateChoice'), paper=document.getElementById('resumePaper');
+  if(!form||!editor||!content)return;
+  const seed=(content.value||'').trim();
+  const isSavedVersion={{ 'true' if current else 'false' }};
+  const escapeText=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(isSavedVersion && seed.startsWith('<') && seed.includes('>')) editor.innerHTML=seed;
+  else if(seed) editor.innerHTML=seed.split(/\r?\n/).map(line=>'<p>'+escapeText(line)+'</p>').join('');
+  else editor.innerHTML='<h1>Your Name</h1><p>Email · Phone · City · LinkedIn · Portfolio</p><h2>Professional Summary</h2><p>Write a concise, evidence-based summary aligned with your target role.</p><h2>Technical Skills</h2><p>List tools and skills you can confidently demonstrate.</p><h2>Experience</h2><p><b>Role · Company</b> | Month Year – Month Year</p><ul><li>Describe an action, the tools used, and the measurable outcome.</li></ul><h2>Projects</h2><ul><li>Project name — explain the problem, your contribution, and result.</li></ul><h2>Education</h2><p>Degree · Institution · Graduation year</p>';
+  let changed=false;
+  const markChanged=()=>{changed=true;state.textContent='Unsaved changes';state.classList.add('is-dirty')};
+  editor.addEventListener('input',markChanged);
+  editor.addEventListener('paste',()=>setTimeout(markChanged,0));
+  document.querySelectorAll('[data-cmd]').forEach(el=>{
+    const run=()=>{editor.focus();document.execCommand(el.dataset.cmd,false,el.value||null);markChanged()};
+    el.addEventListener(el.tagName==='SELECT'?'change':'click',run);
+  });
+  document.getElementById('textColor').addEventListener('input',e=>{editor.focus();document.execCommand('foreColor',false,e.target.value);markChanged()});
+  document.getElementById('highlightColor').addEventListener('input',e=>{editor.focus();document.execCommand('hiliteColor',false,e.target.value);markChanged()});
+  document.getElementById('addLink').addEventListener('click',()=>{const url=prompt('Enter a full URL (https://...) or email link (mailto:...)');if(url){editor.focus();document.execCommand('createLink',false,url);markChanged()}});
+  document.getElementById('addPageBreak').addEventListener('click',()=>{editor.focus();document.execCommand('insertHTML',false,'<hr class="page-break"><p><br></p>');markChanged()});
+  template.addEventListener('change',()=>{paper.dataset.template=template.value;markChanged()});
+  document.getElementById('pageSize').addEventListener('change',e=>{paper.dataset.pageSize=e.target.value;markChanged()});
+  document.getElementById('pageMargins').addEventListener('change',e=>{paper.dataset.margins=e.target.value;markChanged()});
+  document.getElementById('saveAsNew').addEventListener('click',()=>{form.action='/builder/save';syncAndSubmit()});
+  function syncAndSubmit(){content.value=editor.innerHTML;form.requestSubmit()}
+  form.addEventListener('submit',e=>{content.value=editor.innerHTML;changed=false;state.textContent='Saving…';state.classList.remove('is-dirty')});
+  paper.dataset.template=template.value;
+  paper.dataset.pageSize=document.getElementById('pageSize').value;
+  paper.dataset.margins=document.getElementById('pageMargins').value;
+  window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
+})();
+</script>
+<style>
+.builder-page-head{align-items:center}.builder-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.builder-layout{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.8fr);gap:16px;align-items:start}.builder-side-column{display:grid;gap:16px;min-width:0}.builder-source-panel .field{margin:12px 0}.builder-original-link{display:inline-flex;margin-top:14px;font-size:12px;font-weight:700}.builder-section-title,.builder-workspace-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.builder-version{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}.builder-version.is-current{border-left:3px solid #438365;padding-left:10px}.builder-version-open{display:grid;gap:3px;text-decoration:none;color:var(--text)}.builder-version-open strong{font-size:13px}.builder-version-open small{color:var(--muted);font-size:11px}.builder-version-links{display:flex;gap:12px;font-size:11px;font-weight:700}.builder-version-tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.builder-rename-form{display:flex;gap:4px;flex:1;min-width:130px}.builder-rename-form input{min-width:0;width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:7px;font-size:11px}.btn-quiet{background:#f2f7f3;color:#315b43;border:1px solid #e0ebe2}.danger-text{color:#a33f3f}.builder-workspace-panel{min-width:0;padding:clamp(14px,2vw,22px)}.builder-workspace-heading{margin-bottom:16px}.builder-workspace-heading h2{font-size:20px;margin:5px 0}.builder-autosave-indicator{font-size:11px;color:#668173;white-space:nowrap}.builder-autosave-indicator.is-dirty{color:#946200}.builder-document-settings{display:grid;grid-template-columns:1.5fr repeat(3,minmax(95px,1fr));gap:9px;margin-bottom:12px}.builder-document-settings .field{margin:0}.builder-document-settings label{display:block;margin-bottom:5px;font-size:11px;font-weight:700;color:var(--muted)}.builder-document-settings input,.builder-document-settings select{width:100%;min-height:38px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);font-size:12px}.resume-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:8px;border:1px solid var(--border);border-radius:10px 10px 0 0;background:#f6faf7}.resume-toolbar button,.resume-toolbar select{min-height:32px;padding:5px 8px;border:1px solid #dce8df;border-radius:6px;background:white;color:#244536;font-size:11px;cursor:pointer}.resume-toolbar button:hover{background:#eaf3ed}.resume-toolbar select{max-width:145px}.toolbar-separator{height:23px;width:1px;background:#d7e3da;margin:0 2px}.toolbar-color{height:32px;min-width:34px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #dce8df;border-radius:6px;background:#fff;color:#244536;font-weight:800;font-size:12px;cursor:pointer}.toolbar-color input{width:18px;height:22px;border:0;padding:0;background:transparent;cursor:pointer}.highlight-color{color:#66944e}.builder-editor-stage{padding:22px 12px;background:#eaf0eb;border:1px solid var(--border);border-top:0;max-height:74vh;overflow:auto}.resume-paper{width:min(100%,794px);min-height:1123px;margin:0 auto;background:white;color:#1e312b;box-shadow:0 6px 24px #20382b1a;padding:58px 62px;--paper-pad:62px}.resume-paper[data-page-size="Letter"]{max-width:816px}.resume-paper[data-margins="narrow"]{padding:40px}.resume-paper[data-margins="wide"]{padding:82px 76px}.resume-paper[data-template="modern"]{border-top:7px solid #438365}.resume-paper[data-template="technical"]{font-family:Arial,sans-serif}.resume-paper[data-template="classic"]{font-family:Georgia,serif}.resume-paper[data-template="student"]{border-top:4px solid #bfe6a5}.resume-paper[data-template="compact"]{font-size:13px}.resume-editor{min-height:1000px;outline:none;overflow-wrap:anywhere;font-family:Arial,sans-serif;font-size:12px;line-height:1.48;color:#233b31}.resume-editor h1{font-size:24px;letter-spacing:-.5px;text-align:center;margin:0 0 5px;color:#173b32}.resume-editor h2{font-size:14px;letter-spacing:.5px;text-transform:uppercase;color:#205b46;border-bottom:1px solid #dce9e0;padding-bottom:4px;margin:18px 0 7px}.resume-editor h3{font-size:12px;margin:12px 0 5px}.resume-editor p{margin:4px 0}.resume-editor ul,.resume-editor ol{padding-left:24px;margin:5px 0}.resume-editor li{margin:3px 0}.resume-editor a{color:#205b46;text-decoration:underline}.resume-editor hr.page-break{height:2px;border:0;border-top:2px dashed #8eae99;margin:22px 0;position:relative}.builder-save-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:15px}.builder-save-row p{margin:0;color:var(--muted);font-size:11px}.builder-save-row>div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1040px){.builder-layout{grid-template-columns:1fr}.builder-side-column{grid-template-columns:1fr 1fr}.builder-versions-panel{max-height:520px;overflow:auto}}
+@media(max-width:700px){.builder-side-column{grid-template-columns:1fr}.builder-document-settings{grid-template-columns:1fr 1fr}.resume-paper{padding:28px 24px;min-height:850px}.builder-editor-stage{padding:12px 7px}.builder-workspace-heading{display:block}.builder-autosave-indicator{display:inline-block;margin-top:8px}}
+</style>
+{% endblock %}

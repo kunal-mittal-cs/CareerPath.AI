@@ -1,0 +1,928 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Audio Interview | careerpath.ai</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0; min-height: 100vh; padding: 24px clamp(12px,3vw,42px);
+            font-family: 'DM Sans', Arial, sans-serif; color: #eef7f0;
+            background: radial-gradient(ellipse at 50% 0%, #285c49 0%, #123d32 48%, #0b2923 100%);
+        }
+        .interview-page { width: 100%; max-width: 1480px; margin: 0 auto; }
+        .interview-card { min-height: calc(100vh - 105px); padding: clamp(18px,3vw,38px); background: #f8fbf8; color:#183d32; border:1px solid rgba(218,239,222,.65); border-radius:24px; box-shadow:0 24px 80px rgba(0,0,0,.24); }
+        .interview-top { align-items:center; }
+        .interview-top h1 { font-size:clamp(26px,3vw,38px); letter-spacing:-1px; }
+        .interview-stage { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,.75fr); gap:24px; align-items:stretch; margin:20px 0; }
+        .interviewer-scene { min-height:440px; border-radius:22px; overflow:hidden; position:relative; background:linear-gradient(155deg,#dbe8df,#a7c1ae 55%,#526f5d); display:flex; align-items:center; justify-content:center; }
+        .interviewer-scene:before { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(14,48,37,.05),rgba(14,48,37,.34)); pointer-events:none; }
+        .interviewer-portrait { position:absolute; width:min(74%,460px); height:100%; object-fit:cover; object-position:center 25%; bottom:0; border-radius:18px 18px 0 0; filter:drop-shadow(0 16px 26px rgba(16,45,32,.25)); }
+        .scene-label { position:absolute; z-index:2; left:20px; top:18px; padding:8px 12px; border-radius:30px; color:#fff; background:rgba(12,45,34,.72); font-size:11px; font-weight:800; letter-spacing:.7px; }
+        .scene-status { position:absolute; z-index:2; bottom:18px; left:18px; right:18px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:white; font-size:12px; }
+        .scene-status strong { display:block; font-size:15px; }
+        .interview-controls { display:flex; flex-direction:column; gap:14px; }
+        .control-card { padding:18px; background:#fff; border:1px solid #dce9e0; border-radius:17px; }
+        .control-card h3 { margin:0 0 8px; font-size:14px; }
+        .profile-select { width:100%; padding:12px; border:1px solid #cbded1; border-radius:10px; background:#fff; color:#173b32; font:inherit; }
+        .interview-question { font-size:clamp(20px,2.3vw,29px); line-height:1.48; }
+        .interviewer-voice-panel { margin:0; }
+        .voice-profile-note { font-size:11px; color:#6b8176; margin-top:7px; }
+        .recording-panel { background:#f8fcf8; }
+        @media(max-width:900px){.interview-stage{grid-template-columns:1fr}.interviewer-scene{min-height:380px}.interview-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:600px){body{padding:10px}.interview-card{min-height:0;border-radius:16px;padding:16px}.interview-controls{grid-template-columns:1fr}.interviewer-scene{min-height:320px}.interviewer-portrait{width:90%}}
+
+        .top-navigation {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .navigation-link {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 1px solid #e2ebe4;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #31463e;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .navigation-link:hover {
+            background: #edf4ee;
+        }
+
+        .interview-card {
+            padding: clamp(18px, 4vw, 34px);
+            background: #ffffff;
+            border: 1px solid #e2ebe4;
+            border-radius: 18px;
+            box-shadow: 0 8px 28px rgba(30, 50, 80, 0.07);
+        }
+
+        .interview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(23px, 4vw, 32px);
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #71827b;
+            line-height: 1.6;
+        }
+
+        .question-counter {
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: #eaf3ed;
+            color: #245b45;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .interview-progress {
+            height: 8px;
+            margin: 24px 0;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #e8f0e9;
+        }
+
+        .interview-progress-fill {
+            width: var(--progress-width, 0%);
+            height: 100%;
+            border-radius: 20px;
+            background: #34745b;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #edf4ee;
+            color: #385448;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .interview-timer {
+            background: #fff7e8;
+            color: #805a19;
+        }
+
+        .interview-question {
+            margin: 0 0 24px;
+            font-size: clamp(19px, 3vw, 25px);
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .recording-panel {
+            padding: 20px;
+            border: 1px solid #e2ebe4;
+            border-radius: 13px;
+            background: #fbfdfb;
+        }
+
+        .recording-status {
+            margin: 0 0 16px;
+            color: #536b5e;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .recording-status.error {
+            color: #b91c1c;
+        }
+
+        .recording-status.success {
+            color: #245b45;
+        }
+
+        .recording-actions,
+        .question-navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            min-height: 44px;
+            padding: 12px 17px;
+            border: 0;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .primary-button {
+            background: #34745b;
+            color: #ffffff;
+        }
+
+        .primary-button:hover:not(:disabled) {
+            background: #245b45;
+        }
+
+        .secondary-button {
+            background: #e2ebe4;
+            color: #1e293b;
+        }
+
+        .secondary-button:hover:not(:disabled) {
+            background: #dce9df;
+        }
+
+        .danger-button {
+            background: #b84b45;
+            color: #ffffff;
+        }
+
+        .danger-button:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .question-navigation {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid #e2ebe4;
+        }
+
+        .question-navigation form {
+            margin: 0;
+        }
+
+        .navigation-note {
+            margin: 14px 0 0;
+            color: #71827b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .warning-text {
+            color: #92400e;
+        }
+
+        .interviewer-voice-panel {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; flex-wrap: wrap; margin: 18px 0 22px; padding: 16px 18px;
+            border: 1px solid var(--border, #dce6df); border-radius: 16px;
+            background: var(--surface-soft, #f4f8f5);
+        }
+        .interviewer-avatar-wrap{width:104px;flex:0 0 104px;text-align:center}.interviewer-avatar{width:72px;height:72px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#dcefe2,#f4f8f3);border:3px solid #fff;box-shadow:0 0 0 1px #d5e6d9,0 8px 18px rgba(36,91,69,.12);font-size:36px}.interviewer-avatar-wrap small{font-size:8px;font-weight:900;letter-spacing:1.2px;color:#678574}.voice-wave{height:12px;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:4px}.voice-wave i{display:block;width:3px;height:5px;border-radius:8px;background:#4b8965;animation:voicePulse .8s ease-in-out infinite alternate}.voice-wave i:nth-child(2n){height:10px;animation-delay:.2s}.voice-wave i:nth-child(3n){height:7px;animation-delay:.4s}@keyframes voicePulse{to{transform:scaleY(.45);opacity:.5}}
+        .interviewer-voice-copy { min-width: 190px; flex: 1; }
+        .interviewer-voice-copy strong { display: block; margin-bottom: 4px; }
+        .interviewer-voice-copy span { font-size: .9rem; opacity: .75; }
+        .interviewer-voice-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+        .voice-button { border: 1px solid #1f6b4e; border-radius: 10px; padding: 10px 15px;
+            font: inherit; font-weight: 600; cursor: pointer; background: #1f6b4e; color: #fff; }
+        .voice-button.secondary { background: transparent; color: #1f6b4e; }
+        .voice-button:disabled { opacity: .45; cursor: not-allowed; }
+        .voice-status { width: 100%; margin: 0; font-size: .85rem; opacity: .8; }
+        .voice-speaking { animation: voicePulse 1.15s ease-in-out infinite; }
+        @keyframes voicePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(31,107,78,.08); } 50% { box-shadow: 0 0 0 5px rgba(31,107,78,.13); } }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 14px 10px;
+            }
+
+            .top-navigation {
+                align-items: stretch;
+            }
+
+            .navigation-link {
+                flex: 1;
+            }
+
+            .recording-panel {
+                padding: 15px;
+            }
+
+            .recording-actions,
+            .question-navigation {
+                flex-direction: column;
+            }
+
+            .recording-actions button,
+            .question-navigation button,
+            .question-navigation form {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body
+    data-time-limit="{{ question.time_limit|default(120)|int }}"
+    data-recording-saved="{{ recording_saved|lower }}">
+
+    <main class="interview-page">
+
+        <nav class="top-navigation">
+            <a class="navigation-link" href="/">&#8592; Back to Home</a>
+        </nav>
+
+        <section class="interview-card">
+
+            <div class="interview-top">
+                <div>
+                    <h1>AI Audio Interview</h1>
+                    <p class="subtitle">
+                        Record your answers, skip questions, or finish
+                        the interview early.
+                    </p>
+                </div>
+
+                <div class="question-counter">
+                    Question {{ question_index + 1 }} of {{ question_count }}
+                </div>
+            </div>
+
+            <div class="interview-progress">
+                <div
+                    class="interview-progress-fill"
+                    style="--progress-width: {{ (((question_index + 1) / question_count) * 100)|round|int }}%;">
+                </div>
+            </div>
+
+            {% if error %}
+                <p class="recording-status error" role="alert">
+                    {{ error }}
+                </p>
+            {% endif %}
+
+            {% if recording_saved %}
+                <p class="recording-status success">
+                    Your recording has been saved.
+                </p>
+            {% endif %}
+
+            {% if question_skipped %}
+                <p class="recording-status">
+                    This question has already been skipped.
+                </p>
+            {% endif %}
+
+            <div class="question-meta">
+                <span class="badge">
+                    {{ question.category|default("Interview Question") }}
+                </span>
+
+                <span class="badge interview-timer">
+                    Time limit:
+                    {{ question.time_limit|default(120) }} seconds
+                </span>
+            </div>
+
+            <h2 class="interview-question" id="interviewQuestion">
+                {{ question.question }}
+            </h2>
+
+            <section class="interview-stage" aria-label="Live interview room">
+                <div class="interviewer-scene" id="interviewerScene">
+                    <span class="scene-label">LIVE INTERVIEW · CAREERPATH AI</span>
+                    <img class="interviewer-portrait" id="interviewerPortrait" src="{{ url_for('static', path='/avatars/sarah.webp') }}" alt="AI interviewer portrait">
+                    <div class="scene-status"><div><strong id="interviewerName">Sarah Morgan</strong><span>Senior Talent Partner · Interviewer</span></div><span class="pill">● Connected</span></div>
+                </div>
+                <div class="interview-controls">
+                    <div class="control-card">
+                        <h3>Choose your interviewer</h3>
+                        <select id="interviewerProfile" class="profile-select" aria-label="Choose interviewer avatar and voice">
+                            <option value="sarah">Sarah Morgan · Female · Professional</option>
+                            <option value="emma">Emma Wilson · Female · Warm</option>
+                            <option value="alex">Alex Carter · Male · Professional</option>
+                            <option value="daniel">Daniel Reed · Male · Friendly</option>
+                        </select>
+                        <p class="voice-profile-note">Avatar and voice profile can be changed before or during practice.</p>
+                    </div>
+                    <div class="control-card" id="interviewerVoicePanel" aria-label="AI interviewer voice controls">
+                        <h3>Interviewer voice</h3>
+                        <div class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <div class="interviewer-voice-actions">
+                            <button type="button" id="speakQuestionBtn" class="voice-button">&#9654; Hear Question</button>
+                            <button type="button" id="stopSpeechBtn" class="voice-button secondary" disabled>Stop Voice</button>
+                        </div>
+                        <p id="voiceStatus" class="voice-status" role="status" aria-live="polite">Press Hear Question to listen.</p>
+                    </div>
+                    <div class="control-card"><h3>Interview status</h3><p style="margin:0;color:#668074;font-size:12px;line-height:1.7">Your interviewer will read each question aloud. Record your response when you are ready. Your answers are saved to your private interview report.</p></div>
+                </div>
+            </section>
+
+            <section class="recording-panel">
+                <p
+                    id="recordingStatus"
+                    class="recording-status"
+                    role="status"
+                    aria-live="polite">
+
+                    {% if recording_saved %}
+                        Recording saved. Continue to the next question.
+                    {% elif question_skipped %}
+                        This question was skipped.
+                    {% else %}
+                        Allow microphone access and start recording when ready.
+                    {% endif %}
+                </p>
+
+                <div class="recording-actions">
+                    <button
+                        type="button"
+                        id="startBtn"
+                        class="primary-button"
+                        {% if recording_saved or question_skipped %}disabled{% endif %}>
+                        Start Recording
+                    </button>
+
+                    <button
+                        type="button"
+                        id="stopBtn"
+                        class="secondary-button"
+                        disabled>
+                        Stop and Save Answer
+                    </button>
+                </div>
+
+                <p id="recordingTimer" class="navigation-note">
+                    Recording time: 00:00
+                </p>
+            </section>
+
+            <div class="question-navigation">
+                <form
+                    id="skipForm"
+                    method="post"
+                    action="/interview/{{ attempt_id }}/skip/{{ question_index }}">
+
+                    <button
+                        type="submit"
+                        id="nextBtn"
+                        class="secondary-button"
+                        {% if recording_saved or question_skipped %}disabled{% endif %}>
+                        Move to Next Question &#8594;
+                    </button>
+                </form>
+
+                <form
+                    id="finishForm"
+                    method="post"
+                    action="/interview/{{ attempt_id }}/finish">
+
+                    <button
+                        type="submit"
+                        id="finishBtn"
+                        class="danger-button">
+                        Finish Interview
+                    </button>
+                </form>
+            </div>
+
+            <p class="navigation-note warning-text">
+                Moving to the next question without recording marks it as
+                skipped. Finishing early marks remaining unanswered questions
+                as skipped.
+            </p>
+
+        </section>
+    </main>
+
+    <script>
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const finishBtn = document.getElementById("finishBtn");
+        const skipForm = document.getElementById("skipForm");
+        const finishForm = document.getElementById("finishForm");
+        const recordingStatus = document.getElementById("recordingStatus");
+        const recordingTimer = document.getElementById("recordingTimer");
+        const speakQuestionBtn = document.getElementById("speakQuestionBtn");
+        const stopSpeechBtn = document.getElementById("stopSpeechBtn");
+        const voiceStatus = document.getElementById("voiceStatus");
+        const voicePanel = document.getElementById("interviewerVoicePanel");
+        const interviewQuestion = document.getElementById("interviewQuestion");
+
+        const uploadUrl =
+            "/interview/{{ attempt_id }}/recording/{{ question_index }}";
+
+        const timeLimit = Number(
+            document.body.dataset.timeLimit || 120
+        );
+
+        const recordingAlreadySaved =
+            document.body.dataset.recordingSaved === "true";
+
+        let mediaRecorder = null;
+        let mediaStream = null;
+        let audioChunks = [];
+        let recordingStartedAt = null;
+        let recordingInterval = null;
+        let isRecording = false;
+        let isUploading = false;
+        let isNavigating = false;
+
+        const interviewerProfiles = {
+            alex: {name:"Alex Carter", avatar:"/static/avatars/alex.webp", gender:"male", preferred:["Daniel","David","George","James","Mark"]},
+            daniel: {name:"Daniel Reed", avatar:"/static/avatars/daniel.webp", gender:"male", preferred:["Guy","Ryan","Christopher","Thomas"]},
+            sarah: {name:"Sarah Morgan", avatar:"/static/avatars/sarah.webp", gender:"female", preferred:["Samantha","Zira","Jenny","Aria"]},
+            emma: {name:"Emma Wilson", avatar:"/static/avatars/emma.webp", gender:"female", preferred:["Ava","Susan","Hazel","Natasha"]}
+        };
+        const profilePicker = document.getElementById("interviewerProfile");
+        const portrait = document.getElementById("interviewerPortrait");
+        const interviewerName = document.getElementById("interviewerName");
+        function selectedProfile(){ return interviewerProfiles[profilePicker?.value || "sarah"]; }
+        function applyProfile(){ const p=selectedProfile(); portrait.src=p.avatar; portrait.alt=p.name; interviewerName.textContent=p.name; stopInterviewerSpeech(); }
+        profilePicker?.addEventListener("change", applyProfile);
+        function getInterviewerVoice() {
+            if (!window.speechSynthesis) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const profile=selectedProfile();
+            const english=voices.filter(v=>/^en/i.test(v.lang));
+            return english.find(v=>profile.preferred.some(n=>v.name.toLowerCase().includes(n.toLowerCase())))
+                || english.find(v=>profile.gender==="female" ? /female|woman|zira|samantha|susan|aria|jenny/i.test(v.name) : /male|man|david|daniel|george|guy|ryan/i.test(v.name))
+                || english.find(v=>/^en-IN$/i.test(v.lang)) || english[0] || voices[0] || null;
+        }
+
+        function stopInterviewerSpeech() {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            speakQuestionBtn.disabled = false;
+            stopSpeechBtn.disabled = true;
+            voicePanel.classList.remove("voice-speaking");
+        }
+
+        function speakCurrentQuestion() {
+            applyProfile();
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                voiceStatus.textContent = "Voice playback is not supported in this browser. Please use an updated Chrome or Edge browser.";
+                return;
+            }
+            stopInterviewerSpeech();
+            const text = (interviewQuestion?.textContent || "").trim();
+            if (!text) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voice = getInterviewerVoice();
+            if (voice) { utterance.voice = voice; utterance.lang = voice.lang; }
+            else { utterance.lang = "en-IN"; }
+            utterance.rate = 0.96;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            utterance.onstart = () => {
+                speakQuestionBtn.disabled = true;
+                stopSpeechBtn.disabled = false;
+                voicePanel.classList.add("voice-speaking");
+                voiceStatus.textContent = "Your interviewer is speaking...";
+            };
+            utterance.onend = () => {
+                speakQuestionBtn.disabled = false;
+                stopSpeechBtn.disabled = true;
+                voicePanel.classList.remove("voice-speaking");
+                voiceStatus.textContent = "Question finished. Replay it anytime or start recording your answer.";
+            };
+            utterance.onerror = () => {
+                speakQuestionBtn.disabled = false;
+                stopSpeechBtn.disabled = true;
+                voicePanel.classList.remove("voice-speaking");
+                voiceStatus.textContent = "Could not play the voice. Check your browser's sound settings and try again.";
+            };
+            voiceStatus.textContent = "Preparing interviewer voice...";
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function setStatus(message, type = "") {
+            recordingStatus.textContent = message;
+            recordingStatus.className = "recording-status";
+
+            if (type) {
+                recordingStatus.classList.add(type);
+            }
+        }
+
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+
+            return (
+                String(minutes).padStart(2, "0") +
+                ":" +
+                String(seconds).padStart(2, "0")
+            );
+        }
+
+        function stopTimer() {
+            if (recordingInterval !== null) {
+                clearInterval(recordingInterval);
+                recordingInterval = null;
+            }
+        }
+
+        function releaseMicrophone() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        function updateRecordingTimer() {
+            if (!recordingStartedAt) {
+                return;
+            }
+
+            const elapsed = Math.floor(
+                (Date.now() - recordingStartedAt) / 1000
+            );
+
+            recordingTimer.textContent =
+                "Recording time: " + formatTime(elapsed);
+        }
+
+        async function startRecording() {
+            if (recordingAlreadySaved || isRecording || isUploading) {
+                return;
+            }
+            stopInterviewerSpeech();
+
+            if (
+                !navigator.mediaDevices?.getUserMedia ||
+                !window.MediaRecorder
+            ) {
+                setStatus(
+                    "Audio recording is not supported by this browser. " +
+                    "Try an updated version of Chrome or Edge.",
+                    "error"
+                );
+                return;
+            }
+
+            try {
+                startBtn.disabled = true;
+                nextBtn.disabled = true;
+                finishBtn.disabled = true;
+
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+
+                const options = {};
+
+                if (
+                    MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+                ) {
+                    options.mimeType = "audio/webm;codecs=opus";
+                } else if (
+                    MediaRecorder.isTypeSupported("audio/webm")
+                ) {
+                    options.mimeType = "audio/webm";
+                } else if (
+                    MediaRecorder.isTypeSupported("audio/mp4")
+                ) {
+                    options.mimeType = "audio/mp4";
+                }
+
+                mediaRecorder = new MediaRecorder(mediaStream, options);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data && event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onerror = () => {
+                    stopTimer();
+                    releaseMicrophone();
+
+                    isRecording = false;
+
+                    setStatus(
+                        "The recording encountered an error. Please try again.",
+                        "error"
+                    );
+
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    nextBtn.disabled = false;
+                    finishBtn.disabled = false;
+                };
+
+                mediaRecorder.onstop = async () => {
+                    stopTimer();
+                    releaseMicrophone();
+
+                    if (audioChunks.length === 0) {
+                        isRecording = false;
+                        startBtn.disabled = false;
+                        nextBtn.disabled = false;
+                        finishBtn.disabled = false;
+
+                        setStatus(
+                            "No audio was captured. Please try recording again.",
+                            "error"
+                        );
+
+                        return;
+                    }
+
+                    const mimeType =
+                        mediaRecorder.mimeType || "audio/webm";
+
+                    const audioBlob = new Blob(audioChunks, {
+                        type: mimeType
+                    });
+
+                    const extension = mimeType.includes("mp4")
+                        ? "mp4"
+                        : mimeType.includes("ogg")
+                            ? "ogg"
+                            : mimeType.includes("mpeg")
+                                ? "mp3"
+                                : mimeType.includes("wav")
+                                    ? "wav"
+                                    : "webm";
+
+                    const audioFile = new File(
+                        [audioBlob],
+                        "answer." + extension,
+                        { type: mimeType }
+                    );
+
+                    const formData = new FormData();
+                    formData.append("audio", audioFile);
+
+                    isUploading = true;
+                    stopBtn.disabled = true;
+                    startBtn.disabled = true;
+                    nextBtn.disabled = true;
+                    finishBtn.disabled = true;
+
+                    setStatus(
+                        "Uploading your recording and saving your answer..."
+                    );
+
+                    try {
+                        const response = await fetch(uploadUrl, {
+                            method: "POST",
+                            body: formData,
+                            credentials: "same-origin",
+                            redirect: "follow"
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(
+                                "The server could not save your recording."
+                            );
+                        }
+
+                        isNavigating = true;
+
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                            return;
+                        }
+
+                        const html = await response.text();
+
+                        document.open();
+                        document.write(html);
+                        document.close();
+
+                    } catch (error) {
+                        isUploading = false;
+                        isRecording = false;
+
+                        startBtn.disabled = false;
+                        nextBtn.disabled = false;
+                        finishBtn.disabled = false;
+
+                        setStatus(
+                            error.message ||
+                            "Unable to save the recording. Please try again.",
+                            "error"
+                        );
+                    }
+                };
+
+                mediaRecorder.start();
+
+                recordingStartedAt = Date.now();
+                isRecording = true;
+
+                stopBtn.disabled = false;
+                nextBtn.disabled = true;
+                finishBtn.disabled = true;
+
+                setStatus(
+                    "Recording in progress. Speak clearly and stop when finished."
+                );
+
+                updateRecordingTimer();
+
+                recordingInterval = setInterval(() => {
+                    updateRecordingTimer();
+
+                    const elapsed = Math.floor(
+                        (Date.now() - recordingStartedAt) / 1000
+                    );
+
+                    if (elapsed >= timeLimit && isRecording) {
+                        stopRecording();
+                    }
+                }, 500);
+
+            } catch (error) {
+                stopTimer();
+                releaseMicrophone();
+
+                isRecording = false;
+
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                nextBtn.disabled = false;
+                finishBtn.disabled = false;
+
+                setStatus(
+                    "Could not access the microphone. Check browser " +
+                    "permissions and try again.",
+                    "error"
+                );
+            }
+        }
+
+        function stopRecording() {
+            if (!mediaRecorder || !isRecording) {
+                return;
+            }
+
+            isRecording = false;
+            stopBtn.disabled = true;
+
+            setStatus("Preparing your recording...");
+
+            if (mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            } else {
+                stopTimer();
+                releaseMicrophone();
+            }
+        }
+
+        startBtn.addEventListener("click", startRecording);
+        stopBtn.addEventListener("click", stopRecording);
+        speakQuestionBtn.addEventListener("click", speakCurrentQuestion);
+        stopSpeechBtn.addEventListener("click", stopInterviewerSpeech);
+
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            speakQuestionBtn.disabled = true;
+            voiceStatus.textContent = "Your browser does not support built-in voice playback. Try the latest Chrome or Edge.";
+        } else {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        skipForm.addEventListener("submit", event => {
+            if (isRecording || isUploading) {
+                event.preventDefault();
+
+                setStatus(
+                    "Please stop and save your recording before moving on.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!confirm(
+                "Move to the next question? This question will be marked " +
+                "Skipped — No Response."
+            )) {
+                event.preventDefault();
+                return;
+            }
+
+            isNavigating = true;
+            startBtn.disabled = true;
+            nextBtn.disabled = true;
+            finishBtn.disabled = true;
+        });
+
+        finishForm.addEventListener("submit", event => {
+            if (isRecording || isUploading) {
+                event.preventDefault();
+
+                setStatus(
+                    "Please stop and save your recording before finishing.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!confirm(
+                "Finish the interview now? Unanswered questions will be " +
+                "marked as skipped, and you will go to your report."
+            )) {
+                event.preventDefault();
+                return;
+            }
+
+            isNavigating = true;
+            startBtn.disabled = true;
+            nextBtn.disabled = true;
+            finishBtn.disabled = true;
+        });
+
+        window.addEventListener("beforeunload", event => {
+            stopInterviewerSpeech();
+            if ((isRecording || isUploading) && !isNavigating) {
+                event.preventDefault();
+                event.returnValue = "";
+            }
+        });
+
+        if (recordingAlreadySaved) {
+            startBtn.disabled = true;
+            stopBtn.disabled = true;
+            nextBtn.disabled = true;
+
+            setStatus(
+                "Your answer is already saved. Continue to the next question.",
+                "success"
+            );
+        }
+    </script>
+</body>
+</html>

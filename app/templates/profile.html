@@ -1,0 +1,259 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="profile-settings-page">
+    <div class="profile-settings-heading">
+        <span class="eyebrow">ACCOUNT SETTINGS</span>
+        <h1>Profile Settings</h1>
+        <p class="muted">
+            Manage your personal details and keep your account secure.
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="error-message" role="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-message" role="status">{{ success }}</div>
+    {% endif %}
+
+    <div class="profile-settings-grid">
+        <section class="profile-settings-card">
+            <div class="settings-card-heading">
+                <div class="settings-card-icon">👤</div>
+                <div>
+                    <h2>Personal details</h2>
+                    <p class="muted">Update the name shown on your account.</p>
+                </div>
+            </div>
+
+            <form method="post" action="/profile" class="settings-form">
+                <input type="hidden" name="action" value="update_name">
+
+                <label for="name">Full name</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="{{ user.get('name', '') }}"
+                    maxlength="100"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">Email address</label>
+                <input
+                    id="email"
+                    type="email"
+                    value="{{ user.get('email', '') }}"
+                    disabled
+                    aria-describedby="email-note"
+                >
+                <p class="field-note" id="email-note">
+                    Your email address cannot be changed here.
+                </p>
+
+                <button type="submit" class="primary-button">
+                    Save Name
+                </button>
+            </form>
+        </section>
+
+        <section class="profile-settings-card">
+            <div class="settings-card-heading">
+                <div class="settings-card-icon">🔒</div>
+                <div>
+                    <h2>Change password</h2>
+                    <p class="muted">Choose a strong password for your account.</p>
+                </div>
+            </div>
+
+            <form method="post" action="/profile" class="settings-form">
+                <input type="hidden" name="action" value="change_password">
+
+                <label for="current_password">Current password</label>
+                <input
+                    id="current_password"
+                    name="current_password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <label for="new_password">New password</label>
+                <input
+                    id="new_password"
+                    name="new_password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+                <p class="field-note">Use at least 8 characters.</p>
+
+                <label for="confirm_password">Confirm new password</label>
+                <input
+                    id="confirm_password"
+                    name="confirm_password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit" class="primary-button">
+                    Update Password
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <a href="/" class="secondary-button profile-back-link">
+        ← Back to Home
+    </a>
+</section>
+
+<style>
+    .profile-settings-page {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px 0 40px;
+    }
+
+    .profile-settings-heading {
+        margin-bottom: 28px;
+    }
+
+    .profile-settings-heading h1 {
+        margin: 8px 0;
+    }
+
+    .profile-settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        align-items: start;
+    }
+
+    .profile-settings-card {
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid var(--border, #e5ece6);
+        border-radius: 18px;
+        background: var(--surface, #fff);
+        box-shadow: 0 8px 28px rgba(30, 35, 70, 0.05);
+    }
+
+    .settings-card-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .settings-card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: var(--purple-light, #edf4ed);
+        font-size: 20px;
+    }
+
+    .settings-card-heading h2 {
+        margin: 2px 0 6px;
+        font-size: 19px;
+    }
+
+    .settings-card-heading p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .settings-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .settings-form label {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .settings-form input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .settings-form input:disabled {
+        background: #f4f5f8;
+        color: #777b91;
+        cursor: not-allowed;
+    }
+
+    .settings-form .primary-button {
+        align-self: flex-start;
+        margin-top: 12px;
+    }
+
+    .field-note {
+        margin: -4px 0 2px;
+        color: var(--muted, #777b91);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .success-message {
+        margin-bottom: 20px;
+        padding: 13px 16px;
+        border: 1px solid #a7dfbf;
+        border-radius: 10px;
+        background: #effbf3;
+        color: #176b3a;
+        font-size: 14px;
+    }
+
+    .profile-back-link {
+        display: inline-flex;
+        margin-top: 24px;
+        text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+        .profile-settings-page {
+            padding-top: 8px;
+        }
+
+        .profile-settings-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .profile-settings-card {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .profile-settings-card {
+            padding: 16px;
+        }
+
+        .settings-form .primary-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

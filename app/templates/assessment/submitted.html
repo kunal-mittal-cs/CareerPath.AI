@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .oa-result-page {
+    max-width: 680px;
+    margin: 55px auto;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .oa-result-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid #e4e5ef;
+    border-radius: 18px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(25, 25, 60, 0.05);
+  }
+
+  .oa-success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #edf4ed;
+    color: #315c43;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  .oa-result-text {
+    color: #686d80;
+    line-height: 1.7;
+    margin: 14px 0 24px;
+  }
+
+  .oa-result-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .oa-link-primary,
+  .oa-link-secondary {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    text-align: center;
+    transition: background 0.2s ease;
+  }
+
+  .oa-link-primary {
+    background: #315c43;
+    color: white;
+  }
+
+  .oa-link-primary:hover {
+    background: #244b3d;
+  }
+
+  .oa-link-secondary {
+    border: 1px solid #d9dbea;
+    color: #30344b;
+  }
+
+  .oa-link-secondary:hover {
+    background: #edf4ed;
+  }
+
+  @media (max-width: 480px) {
+    .oa-result-page {
+      margin-top: 24px;
+      padding: 12px;
+    }
+
+    .oa-result-card {
+      padding: 24px 18px;
+    }
+
+    .oa-result-links {
+      flex-direction: column;
+    }
+
+    .oa-link-primary,
+    .oa-link-secondary {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+</style>
+
+<main class="oa-result-page">
+  <section class="oa-result-card">
+    <div class="oa-success-icon" aria-hidden="true">✓</div>
+
+    <h1>Assessment submitted</h1>
+
+    <p class="oa-result-text">
+      Your answers have been saved to this careerpath.ai attempt.
+      Your score and detailed feedback will be included in your final report.
+      Continue to the audio interview to complete the next stage.
+    </p>
+
+    <div class="oa-result-links">
+      <a
+        class="oa-link-primary"
+        href="/interview/{{ attempt_id }}"
+      >
+        Start Audio Interview
+      </a>
+
+      <a class="oa-link-secondary" href="/history">
+        View History
+      </a>
+
+      <a class="oa-link-secondary" href="/analysis">
+        Start New Analysis
+      </a>
+    </div>
+  </section>
+</main>
+{% endblock %}

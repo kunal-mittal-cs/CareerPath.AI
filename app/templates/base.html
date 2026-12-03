@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b27"><title>{% block title %}careerpath.ai — Your career workspace{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+<body class="app-body">
+{% if user %}
+<div class="app-shell" id="appShell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="/dashboard"><span class="brand-mark">c<span>.</span></span><span class="brand-word">careerpath<span>.ai</span><small>CAREER INTELLIGENCE</small></span></a>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="side-nav" aria-label="Main navigation">
+  <a href="/dashboard" class="nav-link {% if request.url.path in ['/','/dashboard'] %}active{% endif %}"><i>⌂</i><span>Overview</span></a>
+  <a href="/library" class="nav-link {% if request.url.path.startswith('/library') %}active{% endif %}"><i>▤</i><span>My library</span></a>
+  <a href="/match" class="nav-link {% if request.url.path.startswith('/match') or request.url.path.startswith('/analysis') %}active{% endif %}"><i>◈</i><span>Resume match</span><b class="nav-new">AI</b></a>
+  <a href="/jobs" class="nav-link {% if request.url.path.startswith('/jobs') %}active{% endif %}"><i>⌕</i><span>Discover jobs</span></a>
+  <a href="/applications" class="nav-link {% if request.url.path.startswith('/applications') %}active{% endif %}"><i>▦</i><span>Applications</span></a>
+  <div class="nav-label nav-label-spaced">PREPARATION</div>
+  <a href="/builder" class="nav-link {% if request.url.path.startswith('/builder') %}active{% endif %}"><i>✎</i><span>Resume studio</span></a>
+  <a href="/history" class="nav-link {% if request.url.path.startswith('/history') or request.url.path.startswith('/assessment') or request.url.path.startswith('/interview') %}active{% endif %}"><i>◷</i><span>Interview practice</span></a>
+  <a href="/roadmap" class="nav-link {% if request.url.path.startswith('/roadmap') %}active{% endif %}"><i>⌁</i><span>Growth roadmap</span></a>
+  <a href="/activity" class="nav-link {% if request.url.path.startswith('/activity') %}active{% endif %}"><i>⟲</i><span>Agent activity</span></a>
+ </nav>
+ <div class="sidebar-bottom"><div class="agent-status"><span class="status-dot"></span><div><strong>Career agents ready</strong><small>Workspace memory active</small></div></div>
+ <a class="profile-mini" href="/profile"><span class="avatar">{{ (user.name or 'U')[:1]|upper }}</span><span class="profile-mini-text"><strong>{{ user.name or 'Your account' }}</strong><small>Personal workspace</small></span><span class="profile-more">···</span></a>
+ <form action="/logout" method="post"><button class="logout-link" type="submit">↗ <span>Sign out</span></button></form></div>
+</aside>
+<div class="main-column"><header class="topbar"><button class="icon-button menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button><div class="crumb"><span>Workspace</span><b>/</b><strong>{% block page_name %}Overview{% endblock %}</strong></div><div class="top-actions"><a class="notification-link" href="/notifications" aria-label="Notifications">♢{% if unread_count|default(0) %}<span class="notification-count">{{ unread_count }}</span>{% endif %}</a><span class="top-live"><span class="status-dot"></span> All systems ready</span><a class="top-avatar" href="/profile">{{ (user.name or 'U')[:1]|upper }}</a></div></header>
+<main class="main-content">
+{% else %}
+<main class="auth-layout">
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if user %}<footer class="app-footer"><span>careerpath.ai</span><span>Your career. One intelligent platform.</span></footer></div></div>{% endif %}
+<script>
+(()=>{const shell=document.getElementById('appShell');const btn=document.getElementById('menuToggle');if(!shell||!btn)return;btn.addEventListener('click',()=>{if(window.matchMedia('(max-width: 760px)').matches){shell.classList.toggle('mobile-nav-open')}else{shell.classList.toggle('sidebar-collapsed')}});document.addEventListener('click',e=>{if(window.matchMedia('(max-width: 760px)').matches&&shell.classList.contains('mobile-nav-open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))shell.classList.remove('mobile-nav-open')});})();
+</script>
+<style>.notification-link{position:relative;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;color:var(--navy);font-size:20px;text-decoration:none}.notification-count{position:absolute;right:-6px;top:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#c74646;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}</style>
+</body></html>
